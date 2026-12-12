@@ -1,0 +1,31 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { helloPlugin } from '@be-partner-labs/payload-hello'
+import { redirectsPlugin } from '@be-partner-labs/payload-redirects'
+import { seoPlugin } from '@be-partner-labs/payload-seo/plugin'
+import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { buildConfig } from 'payload'
+import { Pages } from './collections/Pages'
+import { Users } from './collections/Users'
+import { paths } from './paths'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+// Local sandbox to try payload-kit packages against a real Payload.
+// Each package under test is registered in `plugins`.
+export default buildConfig({
+  secret: process.env.PAYLOAD_SECRET ?? '',
+  admin: { user: Users.slug, importMap: { baseDir: dirname } },
+  collections: [Users, Pages],
+  editor: lexicalEditor(),
+  db: sqliteAdapter({
+    client: { url: process.env.DATABASE_URL ?? `file:${path.resolve(dirname, '../sandbox.db')}` },
+  }),
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  plugins: [
+    helloPlugin({ collections: [Pages.slug] }),
+    redirectsPlugin({ collections: [Pages.slug], normalizePath: paths.normalizePath }),
+    seoPlugin({ collections: [Pages.slug], siteUrl: 'http://localhost:3000', shareFields: true }),
+  ],
+})

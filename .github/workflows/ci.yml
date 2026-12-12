@@ -1,0 +1,25 @@
+name: ci
+# Install, lint and test through BePartnerLabs/centralized-workflows.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  setup:
+    uses: BePartnerLabs/centralized-workflows/.github/workflows/setup.yml@v1
+  lint:
+    needs: setup
+    uses: BePartnerLabs/centralized-workflows/.github/workflows/lint.yml@v1
+    with:
+      cache-key: ${{ needs.setup.outputs.cache-key }}
+      store-path: ${{ needs.setup.outputs.store-path }}
+  test:
+    needs: setup
+    uses: BePartnerLabs/centralized-workflows/.github/workflows/test.yml@v1
+    with:
+      cache-key: ${{ needs.setup.outputs.cache-key }}
+      store-path: ${{ needs.setup.outputs.store-path }}
+      # Build first: the sandbox typechecks against the packages' dist.
+      test-command: pnpm build && pnpm typecheck && pnpm test

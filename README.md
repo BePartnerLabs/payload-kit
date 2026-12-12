@@ -1,0 +1,69 @@
+# payload-kit
+
+Paquetes `@be-partner-labs/payload-*`: plugins y piezas reutilizables para sitios Payload CMS, hechos por [Be Partner Labs](https://bepartnerlabs.com).
+Se publican en npm, todos con la misma versión (changesets). Licencia MIT.
+
+## Paquetes
+
+| Paquete                                                            | Qué hace                                                       |
+| ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| [`@be-partner-labs/payload-redirects`](packages/payload-redirects) | Redirects 301/302 con rutas normalizadas y tabla para el proxy |
+| [`@be-partner-labs/payload-seo`](packages/payload-seo)             | JSON-LD, metadata de Next y plugin SEO oficial con defaults    |
+| [`@be-partner-labs/payload-hello`](packages/payload-hello)         | Plugin mínimo de prueba del pipeline de publicación            |
+
+Cada paquete tiene un `README.md` (uso) y un `REQUIREMENTS.md` (qué tiene que tener el sitio que lo instala).
+
+## Usar un paquete en un sitio
+
+Los paquetes son públicos en npm: no hace falta token ni `.npmrc`.
+
+```sh
+pnpm add @be-partner-labs/payload-<nombre>
+```
+
+Si el sitio usa `minimumReleaseAge` en `pnpm-workspace.yaml` y necesita una versión recién publicada, puede excluir nuestros paquetes:
+
+```yaml
+minimumReleaseAgeExclude:
+  - "@be-partner-labs/*"
+```
+
+Cada versión se publica con [provenance](https://docs.npmjs.com/generating-provenance-statements): npm muestra el commit y el workflow que la construyeron.
+
+## Cómo se extiende un paquete
+
+Cada cliente puede usar la UI que trae el paquete, ajustarla o reemplazarla por la suya.
+
+| Capa           | Entrada                      | Qué trae                                           | Cómo se cambia                                                              |
+| -------------- | ---------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| Core           | `@be-partner-labs/payload-x` | Plugin de Payload, lógica, tipos. Sin React ni CSS | Opciones del plugin: slugs, campos extra, access, hooks                     |
+| Headless       | `…/react`                    | Hooks y providers con estado y acciones            | El sitio arma su UI encima                                                  |
+| UI por defecto | `…/ui`                       | Componentes listos, hechos sobre los mismos hooks  | 1. tokens CSS · 2. props y slots · 3. reemplazo total usando solo los hooks |
+
+- La UI por defecto es neutra (sin marca BPL ni de cliente), sin textos fijos (props o `payload-site-texts`) y se estiliza solo con CSS y custom properties (`--<paquete>-*` públicas, `--_*` privadas).
+- Lo que importa por cumplimiento o integridad (registro, bloqueo, validación) vive en el core y los hooks: una UI propia no puede saltárselo.
+- Los componentes del admin se reemplazan por path, igual que los de Payload.
+
+## Desarrollo
+
+Node 26.13.1+ y pnpm 11.
+
+```sh
+pnpm install
+pnpm lint        # biome
+pnpm build
+pnpm typecheck
+pnpm test        # vitest: unit tests + sandbox integration tests
+pnpm sandbox:dev # Payload local con los paquetes del repo, ver sandbox/README.md
+```
+
+## Versionar y publicar
+
+1. Cada PR que cambia un paquete suma un changeset: `pnpm changeset`.
+2. Para sacar versión: `pnpm version-packages` (sube versiones y escribe los `CHANGELOG.md`), PR a `main`. **Mergear ese PR antes de publicar**: un release publica lo que hay en `main`.
+3. Ajustar el borrador del release: tag y título `v<versión>`, la que quedó en los `package.json`; no el número que propone release-drafter.
+4. Al publicar el release, `publish.yml` publica en npm las versiones que todavía no están, con trusted publishing (OIDC, sin token) y provenance.
+
+**Todos los paquetes llevan la misma versión** (`fixed` en `.changeset/config.json`): una versión sube todos, aunque alguno no tenga cambios (su CHANGELOG dice «No changes in this release»). Así un sitio usa `payload-kit vX` en todos sus paquetes y no tiene que cruzar compatibilidades. El grupo es `@be-partner-labs/payload-*`; el sandbox se llama `@be-partner-labs/sandbox` para quedar fuera.
+
+`payload` (`^3.94.0`) y `next` (`>=16.4.0 <17`, cuando el paquete lo usa) van como `peerDependencies`: el sitio trae su versión.

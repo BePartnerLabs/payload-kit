@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - sandbox
+allowBuilds:
+  # Transitive (vitest/payload); its prebuilt platform binary works without the postinstall script.
+  esbuild: false

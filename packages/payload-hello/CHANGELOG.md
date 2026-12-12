@@ -1,0 +1,13 @@
+# @be-partner-labs/payload-hello
+
+## 0.2.0
+
+### Minor Changes
+
+- Public on npm under the `@be-partner-labs` scope (was `@bepartnerlabs` on GitHub Packages), MIT license, published with provenance. Install with `pnpm add @be-partner-labs/payload-<name>`; no token or `.npmrc` needed.
+
+## 0.1.0
+
+### Minor Changes
+
+- first release: helloPlugin adds a read-only `hello` field to the selected collections.

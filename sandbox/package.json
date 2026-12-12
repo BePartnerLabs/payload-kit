@@ -1,0 +1,32 @@
+{
+  "name": "@be-partner-labs/sandbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "generate:importmap": "payload generate:importmap",
+    "generate:types": "payload generate:types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@be-partner-labs/payload-hello": "workspace:*",
+    "@be-partner-labs/payload-redirects": "workspace:*",
+    "@be-partner-labs/payload-seo": "workspace:*",
+    "@payloadcms/db-sqlite": "3.94.0",
+    "@payloadcms/next": "3.94.0",
+    "@payloadcms/plugin-redirects": "3.94.0",
+    "@payloadcms/plugin-seo": "3.94.0",
+    "@payloadcms/richtext-lexical": "3.94.0",
+    "@payloadcms/ui": "3.94.0",
+    "graphql": "^16.14.2",
+    "next": "16.4.6",
+    "payload": "3.94.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0"
+  }
+}

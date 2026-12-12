@@ -1,0 +1,64 @@
+{
+  "name": "@be-partner-labs/payload-seo",
+  "version": "0.2.0",
+  "description": "SEO para sitios Payload: JSON-LD de schema.org, metadata de Next y el plugin SEO oficial con defaults.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-seo"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-seo#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin/index.d.ts",
+      "import": "./dist/plugin/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "import": "./dist/next/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@payloadcms/plugin-seo": "3.94.0",
+    "next": "16.4.6",
+    "payload": "3.94.0"
+  },
+  "peerDependencies": {
+    "@payloadcms/plugin-seo": "^3.94.0",
+    "payload": "^3.94.0",
+    "next": ">=16.4.0 <17"
+  },
+  "peerDependenciesMeta": {
+    "@payloadcms/plugin-seo": {
+      "optional": true
+    },
+    "payload": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    }
+  }
+}

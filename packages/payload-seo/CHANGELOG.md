@@ -1,0 +1,14 @@
+# @be-partner-labs/payload-seo
+
+## 0.2.0
+
+### Minor Changes
+
+- `/next`: `createMetadata` (generateMeta with title, share and image cascades; mergeOpenGraph). `/plugin`: `seoPlugin` wraps `@payloadcms/plugin-seo` with default generateTitle/generateURL and optional `ogTitle`/`ogDescription` share fields.
+- Public on npm under the `@be-partner-labs` scope (was `@bepartnerlabs` on GitHub Packages), MIT license, published with provenance. Install with `pnpm add @be-partner-labs/payload-<name>`; no token or `.npmrc` needed.
+
+## 0.1.0
+
+### Minor Changes
+
+- New package. `createJsonLd(site)` returns schema.org generators (organization, website, article, collectionList, breadcrumb, faqPage, service); plus `jsonLdString` and `absoluteUrl`.

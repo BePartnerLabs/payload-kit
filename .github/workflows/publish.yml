@@ -1,0 +1,46 @@
+name: publish
+# Publishing the GitHub Release (done by a person) publishes to npm every package
+# version that is not there yet. Versions come from `pnpm version-packages` (changesets).
+# No token: npm trusted publishing (OIDC) for this repo and workflow, with provenance.
+on:
+  release:
+    types: [published]
+  # Re-run on main when a release's publish failed (the release event always
+  # uses the workflow file at the tag, so a fix to this file needs this).
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    # Same as the DS: npm's trusted publisher is bound to this repo, this file
+    # and this environment.
+    environment:
+      name: publish
+      url: https://www.npmjs.com/org/be-partner-labs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      # Build first: the sandbox typechecks against the packages' dist.
+      - run: pnpm lint && pnpm build && pnpm typecheck && pnpm test
+      # npm (not pnpm) publishes: trusted publishing needs npm >= 11.5.1.
+      - name: Ensure npm supports Trusted Publishing
+        run: npm install -g npm@latest && npm --version
+      - name: Publish new versions
+        run: |
+          for dir in packages/*/; do
+            name=$(node -p "require('./${dir}package.json').name")
+            version=$(node -p "require('./${dir}package.json').version")
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              echo "skip ${name}@${version}: already published"
+            else
+              (cd "$dir" && npm publish)
+            fi
+          done

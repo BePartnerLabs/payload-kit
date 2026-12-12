@@ -1,0 +1,14 @@
+# Requisitos — @be-partner-labs/payload-redirects
+
+Verificado: 2026-12-12
+
+- Payload `^3.94.0` y `@payloadcms/plugin-redirects` `^3.94.0` (peer dependencies: el sitio los instala).
+- La colección `redirects` es nueva en un sitio que no la tenía: generar y correr la migración.
+- En un sitio que ya tenía redirects con `from` sin normalizar, normalizarlos con una migración de datos antes de activar el lookup (si no, esos registros no hacen match).
+- Si las páginas tienen slug localizado, pasar `livePages.locales`.
+- Para `/next`: Next `>=16.4.0 <17` (peer), un route handler para la tabla y el lookup en `proxy.ts` (ver README).
+
+## Qué preguntarle al cliente
+
+- Lista de URLs antiguas que deben seguir funcionando (export del sitio anterior o de Search Console).
+- Si alguna redirección es temporal (302); por defecto todas son 301.

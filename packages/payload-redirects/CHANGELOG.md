@@ -1,0 +1,20 @@
+# @be-partner-labs/payload-redirects
+
+## 0.2.0
+
+### Minor Changes
+
+- Public on npm under the `@be-partner-labs` scope (was `@bepartnerlabs` on GitHub Packages), MIT license, published with provenance. Install with `pnpm add @be-partner-labs/payload-<name>`; no token or `.npmrc` needed.
+
+## 0.1.1
+
+### Patch Changes
+
+- getRedirectEntries reads only `slug` from live pages by default (`livePages.select` to read more), instead of whole documents.
+
+## 0.1.0
+
+### Minor Changes
+
+- first release (core): redirectsPlugin with 301/302 and normalized `from`, createPathNormalizer, buildRedirectEntries and getRedirectEntries.
+- `/next` entry: createRedirectLookup for the proxy, redirectResponse (keeps the query string), createRedirectsRoute and revalidateRedirects.

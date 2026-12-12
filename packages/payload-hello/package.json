@@ -1,0 +1,41 @@
+{
+  "name": "@be-partner-labs/payload-hello",
+  "version": "0.2.0",
+  "description": "Plugin mínimo de Payload para probar el pipeline de publicación de payload-kit.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-hello"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-hello#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "payload": "^3.94.0"
+  },
+  "devDependencies": {
+    "payload": "3.94.0"
+  }
+}
