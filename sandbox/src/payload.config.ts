@@ -8,6 +8,7 @@ import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import { Pages } from './collections/Pages'
+import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
 import { paths } from './paths'
 
@@ -18,7 +19,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? '',
   admin: { user: Users.slug, importMap: { baseDir: dirname } },
-  collections: [Users, Pages],
+  collections: [Users, Pages, Submissions],
   editor: lexicalEditor(),
   db: sqliteAdapter({
     client: { url: process.env.DATABASE_URL ?? `file:${path.resolve(dirname, '../sandbox.db')}` },

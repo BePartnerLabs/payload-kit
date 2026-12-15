@@ -1,6 +1,11 @@
 # @be-partner-labs/payload-security
 
-Seguridad para sitios Payload: tope de lecturas anónimas, rate limit para route handlers y rutas ocultas tras el login. Sin dependencias en runtime.
+Seguridad para sitios Payload: tope de lecturas anónimas, rate limit para route handlers, rutas ocultas tras el login y archivos de formularios públicos en un bucket privado.
+
+| Entrada                                            | Necesita                                                         |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| `@be-partner-labs/payload-security`                | nada (`payload` solo para el plugin)                             |
+| `@be-partner-labs/payload-security/public-uploads` | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `payload` |
 
 ## Tope de lecturas anónimas
 
@@ -66,3 +71,51 @@ Para esconder páginas que el cliente todavía revisa, o que no deben indexarse.
 
 - El match es por segmento: `/es` oculta `/es/faq` pero no `/estadisticas`.
 - La lista la pasa el sitio (el paquete no lee `process.env`). En el proxy conviene una variable de entorno y no un global de Payload: el proxy corre en cada request y leer la base ahí es un round trip por página.
+
+## Archivos de formularios públicos (`/public-uploads`)
+
+Lo que sube cualquier visitante (la foto de un reclamo, un adjunto de un formulario) va a **su propio bucket, sin acceso público**, nunca a la colección de media del CMS. Así un archivo de un desconocido no queda con URL pública ni junto a los assets del sitio.
+
+```ts
+// uploads.ts
+import { S3Client } from '@aws-sdk/client-s3'
+import { createPublicUploads } from '@be-partner-labs/payload-security/public-uploads'
+
+export const uploads = createPublicUploads({
+  client: new S3Client({ region: 'auto', endpoint, credentials }), // lo arma el sitio
+  bucket: privateBucket, // sin acceso público
+  // maxBytes: 8 MB · allowedTypes: JPEG, PNG, WEBP, HEIC · urlTtlSeconds: 900
+})
+```
+
+```ts
+// route handler del formulario
+const file = formData.get('photo')
+if (isFileLike(file)) {
+  const result = await uploads.accept(file)
+  if (!result.ok) return Response.json({ error: messages[result.code] }, { status: 400 })
+  data.photoKey = result.key // la única referencia al archivo
+}
+```
+
+- `accept` revisa el tamaño y el **tipo real por los bytes del archivo** (nunca la extensión ni `File.type`, que manda el cliente). Guarda con un nombre aleatorio y la extensión del tipo detectado. Los errores son códigos (`empty`, `too-large`, `type-not-allowed`): el texto lo pone el sitio.
+- PDF se habilita con `allowedTypes: [...IMAGE_TYPES, 'application/pdf']`.
+- `download(key)` devuelve los bytes, para integraciones que aceptan adjuntos.
+
+Para verlos desde el admin, un endpoint que da una URL firmada de corta duración:
+
+```ts
+import { createSignedUrlEndpoint } from '@be-partner-labs/payload-security/public-uploads'
+
+// en la colección
+endpoints: [
+  createSignedUrlEndpoint({
+    collection: 'claims',
+    keyField: 'photoKey',
+    signedUrl: uploads.signedUrl,
+  }),
+]
+// GET /api/claims/:id/file-url → { url }
+```
+
+Pide sesión y lee el documento con las reglas de acceso de la colección (`overrideAccess: false`): quien no puede leer el registro no obtiene su archivo. La URL sirve a quien la tenga hasta que expira: no la guardes ni la mandes por correo.

@@ -29,6 +29,33 @@ describe('payload-security in a real Payload', () => {
     expect(body.limit).toBe(100)
   })
 
+  it('gives the private file URL only to a user who can read the record', async () => {
+    const doc = await payload.create({
+      collection: 'submissions',
+      data: { attachmentKey: 'forms/abc.png' },
+    })
+    await payload.create({
+      collection: 'users',
+      data: { email: 'admin@sandbox.test', password: 'sandbox-pass' },
+    })
+    const { token } = await payload.login({
+      collection: 'users',
+      data: { email: 'admin@sandbox.test', password: 'sandbox-pass' },
+    })
+    const fileUrl = (headers: Record<string, string> = {}) =>
+      REST_GET(config)(
+        new Request(`http://localhost/api/submissions/${doc.id}/file-url`, { headers }),
+        { params: Promise.resolve({ slug: ['submissions', String(doc.id), 'file-url'] }) },
+      )
+
+    expect((await fileUrl()).status).toBe(401)
+
+    const res = await fileUrl({ Authorization: `JWT ${token}` })
+    const { url } = (await res.json()) as { url: string }
+    expect(res.status).toBe(200)
+    expect(new URL(url).pathname).toBe('/private-uploads/forms/abc.png')
+  })
+
   it('leaves Local API reads alone', async () => {
     const res = await payload.find({ collection: 'pages', limit: 500 })
     expect(res.limit).toBe(500)
