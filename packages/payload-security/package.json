@@ -1,0 +1,46 @@
+{
+  "name": "@be-partner-labs/payload-security",
+  "version": "0.0.0",
+  "description": "Seguridad para sitios Payload: tope de lecturas anónimas, rate limit para route handlers y rutas ocultas tras el login.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-security"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-security#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "payload": "^3.94.0"
+  },
+  "peerDependenciesMeta": {
+    "payload": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "payload": "3.94.0"
+  }
+}

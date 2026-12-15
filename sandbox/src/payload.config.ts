@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { helloPlugin } from '@be-partner-labs/payload-hello'
 import { redirectsPlugin } from '@be-partner-labs/payload-redirects'
+import { anonymousReadCap } from '@be-partner-labs/payload-security'
 import { seoPlugin } from '@be-partner-labs/payload-seo/plugin'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -26,6 +27,7 @@ export default buildConfig({
   plugins: [
     helloPlugin({ collections: [Pages.slug] }),
     redirectsPlugin({ collections: [Pages.slug], normalizePath: paths.normalizePath }),
+    anonymousReadCap(),
     seoPlugin({ collections: [Pages.slug], siteUrl: 'http://localhost:3000', shareFields: true }),
   ],
 })
