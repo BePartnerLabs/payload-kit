@@ -5,11 +5,12 @@ Se publican en npm, todos con la misma versión (changesets). Licencia MIT.
 
 ## Paquetes
 
-| Paquete                                                            | Qué hace                                                       |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- |
-| [`@be-partner-labs/payload-redirects`](packages/payload-redirects) | Redirects 301/302 con rutas normalizadas y tabla para el proxy |
-| [`@be-partner-labs/payload-seo`](packages/payload-seo)             | JSON-LD, metadata de Next y plugin SEO oficial con defaults    |
-| [`@be-partner-labs/payload-hello`](packages/payload-hello)         | Plugin mínimo de prueba del pipeline de publicación            |
+| Paquete                                                            | Qué hace                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| [`@be-partner-labs/payload-redirects`](packages/payload-redirects) | Redirects 301/302 con rutas normalizadas y tabla para el proxy      |
+| [`@be-partner-labs/payload-seo`](packages/payload-seo)             | JSON-LD, metadata de Next y plugin SEO oficial con defaults         |
+| [`@be-partner-labs/payload-security`](packages/payload-security)   | Tope de lecturas anónimas, rate limit y rutas ocultas tras el login |
+| [`@be-partner-labs/payload-hello`](packages/payload-hello)         | Plugin mínimo de prueba del pipeline de publicación                 |
 
 Cada paquete tiene un `README.md` (uso) y un `REQUIREMENTS.md` (qué tiene que tener el sitio que lo instala).
 

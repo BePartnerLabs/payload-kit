@@ -12,6 +12,7 @@
   "dependencies": {
     "@be-partner-labs/payload-hello": "workspace:*",
     "@be-partner-labs/payload-redirects": "workspace:*",
+    "@be-partner-labs/payload-security": "workspace:*",
     "@be-partner-labs/payload-seo": "workspace:*",
     "@payloadcms/db-sqlite": "3.94.0",
     "@payloadcms/next": "3.94.0",

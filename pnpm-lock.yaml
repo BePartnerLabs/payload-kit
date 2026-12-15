@@ -42,6 +42,12 @@ importers:
         specifier: 3.94.0
         version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
 
+  packages/payload-security:
+    devDependencies:
+      payload:
+        specifier: 3.94.0
+        version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
+
   packages/payload-seo:
     devDependencies:
       '@payloadcms/plugin-seo':
@@ -62,6 +68,9 @@ importers:
       '@be-partner-labs/payload-redirects':
         specifier: workspace:*
         version: link:../packages/payload-redirects
+      '@be-partner-labs/payload-security':
+        specifier: workspace:*
+        version: link:../packages/payload-security
       '@be-partner-labs/payload-seo':
         specifier: workspace:*
         version: link:../packages/payload-seo
