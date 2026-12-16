@@ -65,4 +65,18 @@ describe('buildRedirectEntries', () => {
     expect(entries.map((e) => e.from)).toEqual(['/keep'])
     expect(onSkip).toHaveBeenCalledTimes(4)
   })
+
+  // Regression: a reference without relationTo produced a broken entry.
+  it('drops a reference without relationTo', () => {
+    const onSkip = vi.fn()
+    const entries = buildRedirectEntries(
+      [
+        { id: 1, from: '/a', to: { reference: { value: { slug: 'about' } } } },
+        { id: 2, from: '/b', to: { reference: { relationTo: null, value: { slug: 'about' } } } },
+      ],
+      { normalizePath, onSkip },
+    )
+    expect(entries).toEqual([])
+    expect(onSkip).toHaveBeenCalledTimes(2)
+  })
 })
