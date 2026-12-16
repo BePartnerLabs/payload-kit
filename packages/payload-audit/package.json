@@ -1,0 +1,41 @@
+{
+  "name": "@be-partner-labs/payload-audit",
+  "version": "0.3.0",
+  "description": "Auditoría de seguridad de la config de Payload, para correr en el CI del sitio: accesos públicos no declarados, campos sensibles legibles, endpoints sin revisar y config global.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-audit"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-audit#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "payload": "^3.94.0"
+  },
+  "devDependencies": {
+    "payload": "3.94.0"
+  }
+}
