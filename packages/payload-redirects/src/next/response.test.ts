@@ -26,4 +26,21 @@ describe('redirectResponse', () => {
       location('https://example.com/out?utm_source=mail', 'https://other.example.org/x'),
     ).toEqual({ status: 301, location: 'https://other.example.org/x' })
   })
+
+  // Regression: an uppercase scheme was read as a site path, so the visitor's
+  // query string went along to another domain.
+  it('treats an uppercase scheme as absolute and forwards nothing', () => {
+    expect(
+      location('https://example.com/out?utm_source=mail', 'HTTPS://other.example.org/x'),
+    ).toEqual({ status: 301, location: 'https://other.example.org/x' })
+  })
+
+  // Regression: a malformed destination threw and took the whole proxy down.
+  it('does not throw on a malformed destination', () => {
+    expect(() => location('https://example.com/old?a=1', 'httpfoo/bar')).not.toThrow()
+    expect(location('https://example.com/old?a=1', 'httpfoo/bar')).toEqual({
+      status: 301,
+      location: 'https://example.com/httpfoo/bar?a=1',
+    })
+  })
 })
