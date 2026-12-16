@@ -33,14 +33,27 @@ jobs:
       # npm (not pnpm) publishes: trusted publishing needs npm >= 11.5.1.
       - name: Ensure npm supports Trusted Publishing
         run: npm install -g npm@latest && npm --version
+      # One failing package (e.g. an expired trusted publisher) must not stop the
+      # rest: try every package, list what failed and fail the job at the end.
+      # Re-running the job is safe, published versions are skipped.
       - name: Publish new versions
         run: |
+          failed=()
           for dir in packages/*/; do
             name=$(node -p "require('./${dir}package.json').name")
             version=$(node -p "require('./${dir}package.json').version")
             if npm view "${name}@${version}" version >/dev/null 2>&1; then
               echo "skip ${name}@${version}: already published"
+              echo "- ${name}@${version}: already published" >> "$GITHUB_STEP_SUMMARY"
+            elif (cd "$dir" && npm publish); then
+              echo "- ${name}@${version}: published" >> "$GITHUB_STEP_SUMMARY"
             else
-              (cd "$dir" && npm publish)
+              echo "::error::${name}@${version} failed to publish"
+              echo "- ${name}@${version}: **failed**" >> "$GITHUB_STEP_SUMMARY"
+              failed+=("${name}@${version}")
             fi
           done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "Failed: ${failed[*]}"
+            exit 1
+          fi

@@ -64,6 +64,11 @@ pnpm sandbox:dev # Payload local con los paquetes del repo, ver sandbox/README.m
 2. Para sacar versión: `pnpm version-packages` (sube versiones y escribe los `CHANGELOG.md`), PR a `main`. **Mergear ese PR antes de publicar**: un release publica lo que hay en `main`.
 3. Ajustar el borrador del release: tag y título `v<versión>`, la que quedó en los `package.json`; no el número que propone release-drafter.
 4. Al publicar el release, `publish.yml` publica en npm las versiones que todavía no están, con trusted publishing (OIDC, sin token) y provenance.
+5. Aprobar en npmjs.com las versiones que quedan *staged* y revisar el resumen del workflow: lista cada paquete como publicado, ya publicado o fallido.
+
+Si un paquete falla, el workflow igual intenta los demás y termina en rojo con la lista de los que fallaron. Se arregla la causa y se vuelve a correr el job: salta lo ya publicado. Un 404 en `npm publish` casi siempre es el trusted publisher del paquete (vencido o que no calza con `BePartnerLabs` / `payload-kit` / `publish.yml` / environment `publish`): se borra y se crea de nuevo en *Settings › Trusted publishing* del paquete.
+
+**Paquete nuevo:** npm no deja configurar el trusted publisher de un paquete que no existe. La primera versión se publica a mano (`command npm publish --access public --provenance=false` desde su carpeta, después de `pnpm build`), se aprueba y se configura su trusted publisher; desde la siguiente versión la publica el workflow.
 
 **Todos los paquetes llevan la misma versión** (`fixed` en `.changeset/config.json`): una versión sube todos, aunque alguno no tenga cambios (su CHANGELOG dice «No changes in this release»). Así un sitio usa `payload-kit vX` en todos sus paquetes y no tiene que cruzar compatibilidades. El grupo es `@be-partner-labs/payload-*`; el sandbox se llama `@be-partner-labs/sandbox` para quedar fuera.
 
