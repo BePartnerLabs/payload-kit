@@ -19,6 +19,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./public-uploads": {
+      "types": "./dist/public-uploads/index.d.ts",
+      "import": "./dist/public-uploads/index.js"
     }
   },
   "files": [
@@ -33,14 +37,24 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "payload": "^3.94.0"
+    "payload": "^3.94.0",
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0"
   },
   "peerDependenciesMeta": {
     "payload": {
       "optional": true
+    },
+    "@aws-sdk/client-s3": {
+      "optional": true
+    },
+    "@aws-sdk/s3-request-presigner": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/s3-request-presigner": "3.1189.0",
     "payload": "3.94.0"
   }
 }
