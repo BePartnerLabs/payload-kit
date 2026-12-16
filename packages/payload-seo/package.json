@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-seo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SEO para sitios Payload: JSON-LD de schema.org, metadata de Next y el plugin SEO oficial con defaults.",
   "type": "module",
   "license": "MIT",
