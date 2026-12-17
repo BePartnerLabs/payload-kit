@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/BePartnerLabs/payload-kit.git",
+    "url": "git+https://github.com/BePartnerLabs/payload-kit.git",
     "directory": "packages/payload-audit"
   },
   "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-audit#readme",
