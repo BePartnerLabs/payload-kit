@@ -1,0 +1,5 @@
+---
+"@be-partner-labs/payload-site-texts": minor
+---
+
+New package: the site's fixed texts editable from /admin on top of its messages files, validated on save (braces, ICU variables, length), cached per locale with tag revalidation, and a tabs check for the site's CI.

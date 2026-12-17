@@ -1,0 +1,69 @@
+import { checkTabs } from '@be-partner-labs/payload-site-texts'
+import { createSiteTextsLoader } from '@be-partner-labs/payload-site-texts/next'
+import config from '@payload-config'
+import { getPayload, type Payload } from 'payload'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { messages, siteTexts, siteTextsTabs } from '../src/siteTexts'
+
+// Outside Next there is no data cache: run the cached function as is.
+vi.mock('next/cache.js', () => ({
+  unstable_cache: (fn: () => unknown) => fn,
+  revalidateTag: () => {},
+}))
+
+let payload: Payload
+
+beforeAll(async () => {
+  payload = await getPayload({ config })
+})
+
+afterAll(async () => {
+  await payload.destroy()
+})
+
+describe('payload-site-texts in a real Payload', () => {
+  it('has every editable section in a tab', () => {
+    expect(checkTabs(siteTexts, siteTextsTabs)).toEqual({
+      unlisted: [],
+      duplicated: [],
+      unknown: [],
+      unlabeled: [],
+    })
+  })
+
+  it('stores only clean overrides', async () => {
+    const doc = await payload.updateGlobal({
+      slug: 'site-texts',
+      data: {
+        overrides: {
+          'nav.home': ' Start ',
+          'nav.gone': 'x',
+          'error.title': 'x',
+          'form.submit': '',
+        },
+      },
+    })
+    expect(doc.overrides).toEqual({ 'nav.home': 'Start' })
+  })
+
+  it('rejects a text that changes the variables', async () => {
+    const error = await payload
+      .updateGlobal({
+        slug: 'site-texts',
+        data: { overrides: { 'form.greeting': 'Hello {nombre}' } },
+      })
+      .catch((e: unknown) => e as { data?: { errors?: { message: string }[] } })
+    expect(error).toMatchObject({
+      data: {
+        errors: [{ message: 'form.greeting: it must keep exactly these variables: {name}.' }],
+      },
+    })
+  })
+
+  it('serves the file messages with the changes on top, read anonymously', async () => {
+    const loader = createSiteTextsLoader({ payload: async () => payload, texts: siteTexts })
+    const merged = await loader.messages('en', messages.en)
+    expect(merged.nav.home).toBe('Start')
+    expect(merged.form.submit).toBe('Send')
+  })
+})

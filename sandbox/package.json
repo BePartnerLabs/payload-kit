@@ -16,6 +16,7 @@
     "@be-partner-labs/payload-redirects": "workspace:*",
     "@be-partner-labs/payload-security": "workspace:*",
     "@be-partner-labs/payload-seo": "workspace:*",
+    "@be-partner-labs/payload-site-texts": "workspace:*",
     "@payloadcms/db-sqlite": "3.94.0",
     "@payloadcms/next": "3.94.0",
     "@payloadcms/plugin-redirects": "3.94.0",
