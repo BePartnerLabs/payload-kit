@@ -14,6 +14,7 @@
     "@be-partner-labs/payload-audit": "workspace:*",
     "@be-partner-labs/payload-consent": "workspace:*",
     "@be-partner-labs/payload-hello": "workspace:*",
+    "@be-partner-labs/payload-proposals": "workspace:*",
     "@be-partner-labs/payload-redirects": "workspace:*",
     "@be-partner-labs/payload-security": "workspace:*",
     "@be-partner-labs/payload-seo": "workspace:*",

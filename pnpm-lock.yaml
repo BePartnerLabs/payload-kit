@@ -60,6 +60,15 @@ importers:
         specifier: 3.94.0
         version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
 
+  packages/payload-proposals:
+    devDependencies:
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      payload:
+        specifier: 3.94.0
+        version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
+
   packages/payload-redirects:
     devDependencies:
       '@payloadcms/plugin-redirects':
@@ -137,6 +146,9 @@ importers:
       '@be-partner-labs/payload-hello':
         specifier: workspace:*
         version: link:../packages/payload-hello
+      '@be-partner-labs/payload-proposals':
+        specifier: workspace:*
+        version: link:../packages/payload-proposals
       '@be-partner-labs/payload-redirects':
         specifier: workspace:*
         version: link:../packages/payload-redirects
