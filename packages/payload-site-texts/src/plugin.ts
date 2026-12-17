@@ -1,6 +1,7 @@
 import type { Access, GlobalAfterChangeHook, GlobalConfig, Plugin } from 'payload'
 import type { SiteTextProblem, SiteTexts } from './defineSiteTexts.js'
-import { resolveTabs, type SiteTextsTab } from './tabs.js'
+import { type SiteTextsUiLabels, siteTextsFieldData } from './fieldData.js'
+import type { SiteTextsTab } from './tabs.js'
 
 export type SiteTextsPluginOptions = {
   /** The definition from `defineSiteTexts`, shared with the loader. */
@@ -9,8 +10,16 @@ export type SiteTextsPluginOptions = {
   slug?: string
   /** Tabs of the admin field, by section. Default: one tab with every section. */
   tabs?: SiteTextsTab[]
-  /** Path of the admin field component, like any Payload component path. Default: Payload's JSON field. */
-  fieldComponent?: string
+  /** Section titles per admin language: `{ es: { nav: 'Navegación' } }`. Default: the section key. */
+  sectionLabels?: Record<string, Record<string, string>>
+  /** Words of the admin field per admin language, on top of the English defaults. */
+  uiLabels?: Record<string, Partial<SiteTextsUiLabels>>
+  /**
+   * Path of the admin field component, like any Payload component path; it gets
+   * the same `siteTexts` client prop. `false` for Payload's JSON field.
+   * Default: the package's tabbed editor.
+   */
+  fieldComponent?: string | false
   /** `afterChange` hooks of the global, e.g. `revalidateSiteTexts()` from `/next`. */
   afterChange?: GlobalAfterChangeHook[]
   /** Default: Payload's (a logged-in user) for read and update. The site renders the texts through the loader, which skips access on the server; open `read` only if something outside the site needs them from the API. */
@@ -39,7 +48,9 @@ export const siteTextsPlugin =
     texts,
     slug = 'site-texts',
     tabs,
-    fieldComponent,
+    sectionLabels,
+    uiLabels,
+    fieldComponent = '@be-partner-labs/payload-site-texts/ui#SiteTextsField',
     afterChange = [],
     access = {},
     describeProblem = defaultDescribe,
@@ -66,15 +77,18 @@ export const siteTextsPlugin =
           type: 'json',
           localized: Boolean(config.localization),
           label: 'Texts',
-          admin: {
-            ...(fieldComponent ? { components: { Field: fieldComponent } } : {}),
-            custom: {
-              siteTexts: {
-                tabs: resolveTabs(texts, tabs ?? []),
-                defaultLocale: texts.defaultLocale,
-              },
-            },
-          },
+          admin: fieldComponent
+            ? {
+                components: {
+                  Field: {
+                    path: fieldComponent,
+                    clientProps: {
+                      siteTexts: siteTextsFieldData(texts, { tabs, sectionLabels, uiLabels }),
+                    },
+                  },
+                },
+              }
+            : {},
           hooks: {
             beforeValidate: [({ value }) => texts.clean(value)],
           },

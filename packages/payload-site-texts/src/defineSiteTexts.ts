@@ -2,14 +2,12 @@ import {
   flattenMessages,
   type MessageTree,
   mergeMessages,
-  messageVariables,
   type SiteTextOverrides,
+  type SiteTextProblem,
+  textProblem,
 } from './messages.js'
 
-export type SiteTextProblem =
-  | { type: 'braces' }
-  | { type: 'variables'; expected: string[] }
-  | { type: 'length'; max: number }
+export type { SiteTextProblem }
 
 export type DefineSiteTextsOptions<L extends string> = {
   /** The site's messages files, by locale. They stay the source: the global only stores changes. */
@@ -37,6 +35,8 @@ export type SiteTexts<L extends string = string> = {
   isEditable: (key: string) => boolean
   /** A locale the texts know, or the default one. */
   resolveLocale: (locale: unknown) => L
+  /** Longest text allowed for a key in a locale, or `false`. */
+  limit(key: string, locale: L): number | false
   /** Why a text can't be saved, or `null` if it can. */
   problem(key: string, value: string, locale: L): SiteTextProblem | null
   /** Only editable keys with a non-empty text, trimmed. A key the code removed drops by itself; an empty field means "back to the original". */
@@ -92,15 +92,10 @@ export const defineSiteTexts = <L extends string>({
   const original = (key: string, locale: L) =>
     defaults[locale][key] ?? defaults[defaultLocale][key] ?? ''
 
-  const problem = (key: string, value: string, locale: L): SiteTextProblem | null => {
-    const expected = messageVariables(original(key, locale)) ?? []
-    const found = messageVariables(value)
-    if (found === null) return { type: 'braces' }
-    if (found.join() !== expected.join()) return { type: 'variables', expected }
+  const limit = (key: string, locale: L) => maxLength(original(key, locale), key)
 
-    const max = maxLength(original(key, locale), key)
-    return max !== false && value.length > max ? { type: 'length', max } : null
-  }
+  const problem = (key: string, value: string, locale: L): SiteTextProblem | null =>
+    textProblem(original(key, locale), value, limit(key, locale))
 
   const clean = (value: unknown): SiteTextOverrides => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
@@ -121,6 +116,7 @@ export const defineSiteTexts = <L extends string>({
     sections,
     isEditable,
     resolveLocale,
+    limit,
     problem,
     clean,
     merge: (base, overrides) => mergeMessages(base, clean(overrides)),
