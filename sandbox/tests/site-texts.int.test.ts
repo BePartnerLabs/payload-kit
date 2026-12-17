@@ -60,7 +60,13 @@ describe('payload-site-texts in a real Payload', () => {
     })
   })
 
-  it('serves the file messages with the changes on top, read anonymously', async () => {
+  it('is closed to the API without a session', async () => {
+    await expect(payload.findGlobal({ slug: 'site-texts', overrideAccess: false })).rejects.toThrow(
+      /not allowed/i,
+    )
+  })
+
+  it('serves the file messages with the changes on top to anonymous renders', async () => {
     const loader = createSiteTextsLoader({ payload: async () => payload, texts: siteTexts })
     const merged = await loader.messages('en', messages.en)
     expect(merged.nav.home).toBe('Start')

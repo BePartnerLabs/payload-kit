@@ -39,7 +39,9 @@ export const createSiteTextsLoader = ({
           // No locale fallback: the fallback of a text is the file of that same
           // locale, not what someone typed in another language.
           fallbackLocale: false,
-          overrideAccess: false,
+          // Server code with a fixed slug and no user input: the texts render
+          // for anonymous visitors while the global stays closed to the API.
+          overrideAccess: true,
         })
         return texts.clean((doc as { overrides?: unknown }).overrides)
       },

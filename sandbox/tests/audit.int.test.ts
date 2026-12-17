@@ -7,8 +7,6 @@ const declared: AuditOptions = {
   public: {
     pages: { read: 'open' },
     redirects: { read: 'open' },
-    // payload-site-texts: the texts are on every page.
-    'site-texts': { read: 'open' },
   },
   reviewedEndpoints: {
     'submissions:GET /:id/file-url':
@@ -32,7 +30,7 @@ describe('payload-audit against the sandbox config', () => {
     const { 'submissions:GET /:id/file-url': _, ...reviewed } = declared.reviewedEndpoints ?? {}
     const findings = await auditConfig(config, {
       ...declared,
-      public: { redirects: { read: 'open' }, 'site-texts': { read: 'open' } },
+      public: { redirects: { read: 'open' } },
       reviewedEndpoints: reviewed,
     })
     expect(findings.map((f) => `${f.code} ${f.target}`)).toEqual([

@@ -40,7 +40,7 @@ describe('createSiteTextsLoader', () => {
         slug: 'texts',
         locale: 'es',
         fallbackLocale: false,
-        overrideAccess: false,
+        overrideAccess: true,
       }),
     )
     expect(await loader.messages('es', { nav: { home: 'Inicio' } })).toEqual({
