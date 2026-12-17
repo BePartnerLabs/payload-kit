@@ -1,0 +1,8 @@
+# @be-partner-labs/payload-audit
+
+## 0.4.0
+
+### Minor Changes
+
+- 65da9ea: `auditConfig` audits personas besides the anonymous visitor (a logged-in customer, a guest with a cart secret in the query, an MCP API key), each starting from `public` plus its own `allowed`. New findings: `persona-access`, `privileged-field-writable` (`roles` by default, configurable with `privilegedFields`) wherever the visitor or a persona can create or update, and `mcp-exposure` / `mcp-tool-unreviewed` against `@payloadcms/plugin-mcp` 3.x's API key collection (`mcp` option).
+- 23c3f3c: New package: `auditConfig(config, options)` audits a Payload config as an anonymous visitor in the site's CI, with no database or network. Reports undeclared public access (read, create, update, delete), sensitive fields readable without a session, access functions that throw, custom endpoints nobody reviewed, and GraphQL, CORS and CSRF settings. `formatFindings` prints one line per finding.
