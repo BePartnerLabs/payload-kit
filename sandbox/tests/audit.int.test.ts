@@ -15,6 +15,8 @@ const declared: AuditOptions = {
     'root:POST /plugin-seo/generate-description': 'plugin-seo authorizeGenerate: needs a user',
     'root:POST /plugin-seo/generate-url': 'plugin-seo authorizeGenerate: needs a user',
     'root:POST /plugin-seo/generate-image': 'plugin-seo authorizeGenerate: needs a user',
+    'consent-logs:POST /record':
+      'payload-consent: public on purpose, bounded fields, answers only the id, rate limited',
   },
   // Sandbox only: no serverURL, and GraphQL left on.
   allow: { graphQL: true, emptyCsrf: true },

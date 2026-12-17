@@ -1,0 +1,47 @@
+{
+  "name": "@be-partner-labs/payload-consent",
+  "version": "0.4.0",
+  "description": "Consentimiento de cookies para Payload: cookie con versión de política, log de prueba sin datos personales y lectura en el servidor para condicionar analytics.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-consent"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-consent#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "import": "./dist/next/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "payload": "^3.94.0",
+    "next": ">=16.4.0 <17"
+  },
+  "devDependencies": {
+    "next": "16.4.6",
+    "payload": "3.94.0"
+  }
+}

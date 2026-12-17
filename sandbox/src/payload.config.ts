@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { consentPlugin } from '@be-partner-labs/payload-consent'
 import { helloPlugin } from '@be-partner-labs/payload-hello'
 import { redirectsPlugin } from '@be-partner-labs/payload-redirects'
 import { anonymousReadCap } from '@be-partner-labs/payload-security'
@@ -11,6 +12,7 @@ import { buildConfig } from 'payload'
 import { Pages } from './collections/Pages'
 import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
+import { consent, consentRateLimit } from './consent'
 import { paths } from './paths'
 import { siteTexts, siteTextsTabs } from './siteTexts'
 
@@ -33,5 +35,6 @@ export default buildConfig({
     anonymousReadCap(),
     seoPlugin({ collections: [Pages.slug], siteUrl: 'http://localhost:3000', shareFields: true }),
     siteTextsPlugin({ texts: siteTexts, tabs: siteTextsTabs }),
+    consentPlugin({ consent, rateLimit: consentRateLimit }),
   ],
 })
