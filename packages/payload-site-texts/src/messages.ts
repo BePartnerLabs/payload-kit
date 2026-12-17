@@ -37,6 +37,28 @@ export const mergeMessages = <T extends MessageTree>(base: T, overrides: SiteTex
   return merged as T
 }
 
+export type SiteTextProblem =
+  | { type: 'braces' }
+  | { type: 'variables'; expected: string[] }
+  | { type: 'length'; max: number }
+
+/**
+ * Why `value` can't replace `original`, or `null` if it can: braces must close,
+ * the variables must be the same, and it can't pass `max` characters. Shared by
+ * the save validation and the admin field, so both say the same.
+ */
+export const textProblem = (
+  original: string,
+  value: string,
+  max: number | false,
+): SiteTextProblem | null => {
+  const expected = messageVariables(original) ?? []
+  const found = messageVariables(value)
+  if (found === null) return { type: 'braces' }
+  if (found.join() !== expected.join()) return { type: 'variables', expected }
+  return max !== false && value.length > max ? { type: 'length', max } : null
+}
+
 /**
  * The variables of an ICU message: names that open a brace at the top level.
  * In `{count, plural, one {# item} other {# items}}` the only variable is

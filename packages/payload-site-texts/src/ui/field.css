@@ -1,0 +1,183 @@
+/* Admin field of payload-site-texts. Public knobs are --site-texts-*; they
+   default to Payload's theme variables, so it follows the admin (and its dark mode). */
+
+.site-texts {
+  --_gap: var(--site-texts-gap, var(--base, 1rem));
+  --_border: var(--site-texts-border-color, var(--theme-elevation-150));
+  --_muted: var(--site-texts-muted-color, var(--theme-elevation-650));
+  --_subtle: var(--site-texts-subtle-color, var(--theme-elevation-500));
+  --_surface: var(--site-texts-surface, var(--theme-elevation-50));
+  --_input: var(--site-texts-input-background, var(--theme-elevation-0));
+  --_text: var(--site-texts-text-color, var(--theme-text));
+  --_changed: var(--site-texts-changed-background, var(--theme-success-50));
+  --_badge-bg: var(--site-texts-badge-background, var(--theme-success-100));
+  --_badge-text: var(--site-texts-badge-color, var(--theme-success-750));
+  --_error: var(--site-texts-error-color, var(--theme-error-500));
+  --_radius: var(--site-texts-radius, var(--style-radius-s));
+  --_mono: var(--site-texts-key-font, var(--font-mono, monospace));
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--_gap) * 0.75);
+}
+
+.site-texts__locale {
+  margin: 0;
+  color: var(--_muted);
+}
+
+.site-texts__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--_gap);
+}
+
+.site-texts__search,
+.site-texts__input {
+  padding: calc(var(--_gap) * 0.4) calc(var(--_gap) * 0.6);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_input);
+  color: var(--_text);
+  font: inherit;
+}
+
+.site-texts__search {
+  flex: 1 1 16rem;
+}
+
+.site-texts__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--_gap) * 0.3);
+  cursor: pointer;
+}
+
+.site-texts__empty {
+  margin: 0;
+  color: var(--_subtle);
+}
+
+.site-texts__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--_gap) * 0.25);
+  border-bottom: 1px solid var(--_border);
+}
+
+.site-texts__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--_gap) * 0.3);
+  padding: calc(var(--_gap) * 0.5) calc(var(--_gap) * 0.8);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--_muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-texts__tab:hover,
+.site-texts__tab--selected {
+  color: var(--_text);
+}
+
+.site-texts__tab--selected {
+  border-bottom-color: var(--_text);
+  font-weight: 600;
+}
+
+.site-texts__badge {
+  padding: 0 calc(var(--_gap) * 0.3);
+  border-radius: var(--_radius);
+  background: var(--_badge-bg);
+  color: var(--_badge-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.site-texts__section {
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+}
+
+.site-texts__title {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--_gap);
+  margin: 0;
+  padding: calc(var(--_gap) * 0.6) var(--_gap);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.site-texts__count {
+  color: var(--_subtle);
+  font-weight: 400;
+}
+
+.site-texts__row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  column-gap: var(--_gap);
+  row-gap: calc(var(--_gap) * 0.2);
+  align-items: start;
+  padding: calc(var(--_gap) * 0.5) var(--_gap);
+  border-top: 1px solid var(--_border);
+}
+
+.site-texts__row--changed {
+  background: var(--_changed);
+}
+
+.site-texts__key {
+  padding-top: calc(var(--_gap) * 0.4);
+  color: var(--_muted);
+  font-family: var(--_mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.site-texts__input {
+  width: 100%;
+  resize: vertical;
+}
+
+.site-texts__input::placeholder {
+  color: var(--_subtle);
+  font-style: italic;
+  opacity: 1;
+}
+
+.site-texts__input[aria-invalid="true"] {
+  border-color: var(--_error);
+}
+
+.site-texts__hint,
+.site-texts__error {
+  grid-column: 2;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.site-texts__hint {
+  color: var(--_subtle);
+}
+
+.site-texts__error {
+  color: var(--_error);
+}
+
+@media (max-width: 48rem) {
+  .site-texts__row {
+    grid-template-columns: 1fr;
+  }
+
+  .site-texts__hint,
+  .site-texts__error {
+    grid-column: 1;
+  }
+}

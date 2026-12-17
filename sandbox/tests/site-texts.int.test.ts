@@ -60,6 +60,15 @@ describe('payload-site-texts in a real Payload', () => {
     })
   })
 
+  it("uses the package's admin editor, with the texts as client props", () => {
+    const global = payload.config.globals.find((g) => g.slug === 'site-texts')
+    const field = global?.fields[0] as { admin?: { components?: { Field?: unknown } } }
+    expect(field.admin?.components?.Field).toMatchObject({
+      path: '@be-partner-labs/payload-site-texts/ui#SiteTextsField',
+      clientProps: { siteTexts: { tabs: siteTextsTabs, defaultLocale: 'en' } },
+    })
+  })
+
   it('is closed to the API without a session', async () => {
     await expect(payload.findGlobal({ slug: 'site-texts', overrideAccess: false })).rejects.toThrow(
       /not allowed/i,
