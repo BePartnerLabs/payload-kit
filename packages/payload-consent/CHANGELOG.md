@@ -1,0 +1,8 @@
+# @be-partner-labs/payload-consent
+
+## 0.5.0
+
+### Minor Changes
+
+- d4d8258: Consent banner: a headless ConsentProvider and useConsent (/react) and a neutral ConsentBanner and ConsentPreferencesButton (/ui) with every text from props, reject as easy as accept, categories off by default and styles through CSS custom properties.
+- 57fd0c4: New package: cookie consent with configurable categories and a policy version that asks again when it changes, a proof-of-consent log without personal data written only through a bounded, rate-limitable endpoint, and a server read for gating analytics.
