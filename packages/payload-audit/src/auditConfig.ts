@@ -1,7 +1,15 @@
 import type { SanitizedConfig } from 'payload'
 import { anonymousReq, type Evaluation, evaluate, RANK } from './access.js'
 import { customEndpoints } from './endpoints.js'
-import type { AuditOptions, Finding, Operation, Severity } from './types.js'
+import { auditMcp } from './mcp.js'
+import type {
+  AccessLevel,
+  AuditOptions,
+  Finding,
+  Operation,
+  PublicAccess,
+  Severity,
+} from './types.js'
 
 /** Field names that must never reach an anonymous reader (matched case-insensitively). */
 export const DEFAULT_SENSITIVE_FIELDS = [
@@ -18,28 +26,55 @@ export const DEFAULT_SENSITIVE_FIELDS = [
   'secret',
 ]
 
-type FieldLike = {
+type FieldAccessLike = { read?: unknown; create?: unknown; update?: unknown }
+
+export type FieldLike = {
   name?: string
   type?: string
   hidden?: boolean
-  access?: { read?: unknown }
+  access?: FieldAccessLike
   flattenedFields?: FieldLike[]
   blocks?: { flattenedFields?: FieldLike[] }[]
 }
 
-type EntityLike = {
+export type EntityLike = {
   slug: string
   auth?: unknown
   access?: Partial<Record<Operation, unknown>>
   flattenedFields?: FieldLike[]
 }
 
+type Actor = {
+  /** `''` for the anonymous visitor, the persona name otherwise. */
+  name: string
+  req: Record<string, unknown>
+  /** What it may do: `public`, plus the persona's own `allowed`. */
+  allowed: Record<string, PublicAccess>
+  /** Only what the persona declares itself, to report stale declarations once. */
+  own: Record<string, PublicAccess>
+}
+
 const SEVERITY_ORDER: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3 }
 
+const widest = (a?: 'filtered' | 'open', b?: 'filtered' | 'open') =>
+  RANK[a ?? 'closed'] >= RANK[b ?? 'closed'] ? a : b
+
+const merge = (base: Record<string, PublicAccess>, extra: Record<string, PublicAccess> = {}) => {
+  const out: Record<string, PublicAccess> = { ...base }
+  for (const [slug, access] of Object.entries(extra)) {
+    const merged: PublicAccess = { ...base[slug] }
+    for (const [op, level] of Object.entries(access) as [Operation, 'filtered' | 'open'][]) {
+      merged[op] = widest(merged[op], level)
+    }
+    out[slug] = merged
+  }
+  return out
+}
+
 /**
- * Audits a Payload config as an anonymous visitor would meet it, without a
- * database or network: access functions are called directly. Meant for a test in
- * the site's CI; an empty result means nothing to fix.
+ * Audits a Payload config as an anonymous visitor (and any declared persona)
+ * would meet it, without a database or network: access functions are called
+ * directly. Meant for a test in the site's CI; an empty result means nothing to fix.
  */
 export const auditConfig = async (
   config: SanitizedConfig | Promise<SanitizedConfig>,
@@ -47,13 +82,26 @@ export const auditConfig = async (
 ): Promise<Finding[]> => {
   const resolved = await config
   const findings: Finding[] = []
-  const req = anonymousReq(options.payload)
   const declared = options.public ?? {}
   const sensitive = new Set(
     [...DEFAULT_SENSITIVE_FIELDS, ...(options.sensitiveFields ?? [])].map((n) => n.toLowerCase()),
   )
+  const privileged = new Set((options.privilegedFields ?? ['roles']).map((n) => n.toLowerCase()))
   const allowedFields = new Set(options.allowFields ?? [])
   const seen = new Set<string>()
+  // What the anonymous visitor got, so a persona is not reported again for the same hole.
+  const anonymousLevels = new Map<string, AccessLevel>()
+  const anonymousWrites = new Set<string>()
+
+  const actors: Actor[] = [
+    { name: '', req: anonymousReq(options.payload), allowed: declared, own: declared },
+    ...Object.entries(options.personas ?? {}).map(([name, persona]) => ({
+      name,
+      req: anonymousReq(options.payload, persona),
+      allowed: merge(declared, persona.allowed),
+      own: persona.allowed ?? {},
+    })),
+  ]
 
   const reportError = (target: string, result: Evaluation): result is { error: string } => {
     if (!('error' in result)) return false
@@ -66,49 +114,76 @@ export const auditConfig = async (
     return true
   }
 
-  const auditEntity = async (entity: EntityLike, operations: Operation[]) => {
+  const auditEntity = async (entity: EntityLike, operations: Operation[], actor: Actor) => {
     seen.add(entity.slug)
-    const expected = declared[entity.slug] ?? {}
+    const who = actor.name ? `Persona "${actor.name}"` : 'An anonymous visitor'
+    const where = actor.name ? `personas.${actor.name}.allowed` : 'public'
+    const prefix = actor.name ? `${actor.name}:` : ''
     let readable = false
+    const writable: ('create' | 'update')[] = []
 
     for (const op of operations) {
-      const target = `${entity.slug}.${op}`
-      const result = await evaluate(entity.access?.[op], { req })
+      const target = `${prefix}${entity.slug}.${op}`
+      const result = await evaluate(entity.access?.[op], { req: actor.req })
       if (reportError(target, result)) continue
-      const want = expected[op] ?? 'closed'
-      if (op === 'read' && result.level !== 'closed') readable = true
+      const want = actor.allowed[entity.slug]?.[op] ?? 'closed'
+      const anonymous = anonymousLevels.get(`${entity.slug}.${op}`)
+      if (!actor.name) anonymousLevels.set(`${entity.slug}.${op}`, result.level)
+      if (result.level !== 'closed') {
+        if (op === 'read') readable = true
+        if (op === 'create' || op === 'update') writable.push(op)
+      }
 
       if (RANK[result.level] > RANK[want]) {
+        if (anonymous && RANK[anonymous] >= RANK[result.level]) continue
         findings.push({
-          code: 'public-access',
+          code: actor.name ? 'persona-access' : 'public-access',
           severity: op === 'read' && !entity.auth ? 'high' : 'critical',
           target,
-          message: `An anonymous visitor gets "${result.level}" ${op} access; declared "${want}". Close it, or declare it in \`public\` if it is on purpose.`,
+          message: `${who} gets "${result.level}" ${op} access; declared "${want}". Close it, or declare it in \`${where}\` if it is on purpose.`,
         })
-      } else if (RANK[result.level] < RANK[want]) {
-        findings.push({
-          code: 'expectation-stale',
-          severity: 'low',
-          target,
-          message: `Declared "${want}" but an anonymous visitor gets "${result.level}": update \`public\`.`,
-        })
+      } else {
+        const ownWant = actor.own[entity.slug]?.[op]
+        if (ownWant && RANK[result.level] < RANK[ownWant]) {
+          findings.push({
+            code: 'expectation-stale',
+            severity: 'low',
+            target,
+            message: `Declared "${ownWant}" but ${who.toLowerCase()} gets "${result.level}": update \`${where}\`.`,
+          })
+        }
       }
     }
 
-    if (readable) await auditFields(entity.slug, entity.flattenedFields ?? [], '')
+    // A persona may read its own data; sensitive fields are an anonymous concern.
+    if (readable && !actor.name)
+      await auditReadFields(entity.slug, entity.flattenedFields ?? [], '', actor)
+    for (const op of writable) {
+      await auditWriteFields(entity.slug, entity.flattenedFields ?? [], '', actor, op)
+    }
   }
 
-  const auditFields = async (slug: string, fields: FieldLike[], prefix: string) => {
+  const fieldPath = (field: FieldLike, prefix: string) =>
+    field.name ? `${prefix}${field.name}` : prefix.replace(/\.$/, '')
+
+  const children = (field: FieldLike) => [
+    ...(field.flattenedFields ?? []),
+    ...(field.blocks ?? []).flatMap((block) => block.flattenedFields ?? []),
+  ]
+
+  const auditReadFields = async (
+    slug: string,
+    fields: FieldLike[],
+    prefix: string,
+    actor: Actor,
+  ) => {
     for (const field of fields) {
       if (field.hidden) continue
-      const path = field.name ? `${prefix}${field.name}` : prefix.replace(/\.$/, '')
-      let open = true
+      const path = fieldPath(field, prefix)
       if (field.access?.read) {
-        const result = await evaluate(field.access.read, { req, siblingData: {} })
-        if (reportError(`${slug}.${path}`, result)) continue
-        open = result.level !== 'closed'
+        const result = await evaluate(field.access.read, { req: actor.req, siblingData: {} })
+        if (reportError(`${slug}.${path}`, result) || result.level === 'closed') continue
       }
-      if (!open) continue
 
       if (
         field.name &&
@@ -124,31 +199,76 @@ export const auditConfig = async (
         })
       }
 
-      const nested = field.name ? `${path}.` : prefix
-      if (field.flattenedFields) await auditFields(slug, field.flattenedFields, nested)
-      for (const block of field.blocks ?? []) {
-        await auditFields(slug, block.flattenedFields ?? [], nested)
-      }
+      await auditReadFields(slug, children(field), field.name ? `${path}.` : prefix, actor)
     }
   }
 
-  for (const collection of resolved.collections as unknown as EntityLike[]) {
-    await auditEntity(collection, ['read', 'create', 'update', 'delete'])
-  }
-  for (const global of resolved.globals as unknown as EntityLike[]) {
-    await auditEntity(global, ['read', 'update'])
+  const auditWriteFields = async (
+    slug: string,
+    fields: FieldLike[],
+    prefix: string,
+    actor: Actor,
+    op: 'create' | 'update',
+  ) => {
+    for (const field of fields) {
+      const path = fieldPath(field, prefix)
+      const key = `${slug}.${op}.${path}`
+      const target = `${actor.name ? `${actor.name}:` : ''}${key}`
+      if (field.access?.[op]) {
+        const result = await evaluate(field.access[op], {
+          req: actor.req,
+          data: {},
+          siblingData: {},
+          operation: op,
+        })
+        if (reportError(target, result) || result.level === 'closed') continue
+      }
+
+      if (field.name && privileged.has(field.name.toLowerCase()) && !anonymousWrites.has(key)) {
+        if (!actor.name) anonymousWrites.add(key)
+        findings.push({
+          code: 'privileged-field-writable',
+          severity: 'critical',
+          target,
+          message: `${actor.name ? `Persona "${actor.name}"` : 'An anonymous visitor'} can ${op} this document and set this field: anyone could grant themselves privileges. Add field-level access.${op} restricted to admins.`,
+        })
+      }
+
+      await auditWriteFields(slug, children(field), field.name ? `${path}.` : prefix, actor, op)
+    }
   }
 
-  for (const slug of Object.keys(declared)) {
+  for (const actor of actors) {
+    for (const collection of resolved.collections as unknown as EntityLike[]) {
+      await auditEntity(collection, ['read', 'create', 'update', 'delete'], actor)
+    }
+    for (const global of resolved.globals as unknown as EntityLike[]) {
+      await auditEntity(global, ['read', 'update'], actor)
+    }
+  }
+
+  const declaredSlugs = new Set([
+    ...Object.keys(declared),
+    ...Object.values(options.personas ?? {}).flatMap((p) => Object.keys(p.allowed ?? {})),
+  ])
+  for (const slug of declaredSlugs) {
     if (!seen.has(slug)) {
       findings.push({
         code: 'expectation-stale',
         severity: 'low',
         target: slug,
-        message: 'Declared in `public` but there is no collection or global with this slug.',
+        message: 'Declared but there is no collection or global with this slug.',
       })
     }
   }
+
+  findings.push(
+    ...auditMcp(
+      resolved.collections as unknown as EntityLike[],
+      resolved.globals as unknown as EntityLike[],
+      options.mcp,
+    ),
+  )
 
   // Custom endpoints: never called (they may have side effects), only inventoried.
   const reviewed = options.reviewedEndpoints ?? {}

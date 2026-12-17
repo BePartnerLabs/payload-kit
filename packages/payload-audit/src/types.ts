@@ -22,6 +22,10 @@ export type FindingCode =
   | 'graphql-playground'
   | 'cors-wildcard'
   | 'csrf-empty'
+  | 'persona-access'
+  | 'privileged-field-writable'
+  | 'mcp-exposure'
+  | 'mcp-tool-unreviewed'
 
 export type Finding = {
   code: FindingCode
@@ -29,6 +33,19 @@ export type Finding = {
   /** What it is about: `pages.read`, `users.email`, `submissions:GET /:id/file-url`, `config.cors`. */
   target: string
   message: string
+}
+
+export type McpOperation = 'find' | 'create' | 'update' | 'delete'
+
+export type Persona = {
+  /** `req.user`: include `collection` and whatever the access functions read (`roles`, `id`). `null` for a guest. */
+  user?: Record<string, unknown> | null
+  /** `req.query`, e.g. `{ secret: 'any' }` for a guest cart. */
+  query?: Record<string, unknown>
+  /** `req.context`. */
+  context?: Record<string, unknown>
+  /** What this persona may do beyond `public`. */
+  allowed?: Record<string, PublicAccess>
 }
 
 export type AuditOptions = {
@@ -49,6 +66,22 @@ export type AuditOptions = {
   allowFields?: string[]
   /** Global settings the site keeps on purpose. */
   allow?: { graphQL?: boolean; emptyCsrf?: boolean }
+  /**
+   * Other visitors to audit, by name: a logged-in customer, a guest with a cart
+   * secret in the query, an MCP API key. Each one starts from `public` and adds
+   * what `allowed` grants it. Not meant for admins: an admin may do anything.
+   */
+  personas?: Record<string, Persona>
+  /**
+   * Fields nobody but an admin may write (default `['roles']`). Checked for the
+   * anonymous visitor and every persona wherever they can create or update.
+   */
+  privilegedFields?: string[]
+  /**
+   * What `@payloadcms/plugin-mcp` (3.x) may expose to API keys, checked when its
+   * `payload-mcp-api-keys` collection exists: operations per slug and custom tools.
+   */
+  mcp?: { expose?: Record<string, McpOperation[]>; tools?: string[] }
   /**
    * A Payload instance, for access functions that query through `req.payload`.
    * Without it, such a function is reported as `access-error`.

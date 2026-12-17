@@ -13,12 +13,15 @@ const missingPayload = new Proxy(
 )
 
 /** The `req` of a visitor without a session, as an access function sees it. */
-export const anonymousReq = (payload?: Payload): Record<string, unknown> => ({
-  user: null,
+export const anonymousReq = (
+  payload?: Payload,
+  persona: { user?: Record<string, unknown> | null; query?: object; context?: object } = {},
+): Record<string, unknown> => ({
+  user: persona.user ?? null,
   payload: payload ?? missingPayload,
   headers: new Headers(),
-  query: {},
-  context: {},
+  query: persona.query ?? {},
+  context: persona.context ?? {},
   routeParams: {},
   payloadAPI: 'REST',
   t: (key: string) => key,
