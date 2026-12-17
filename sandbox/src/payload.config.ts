@@ -4,6 +4,7 @@ import { helloPlugin } from '@be-partner-labs/payload-hello'
 import { redirectsPlugin } from '@be-partner-labs/payload-redirects'
 import { anonymousReadCap } from '@be-partner-labs/payload-security'
 import { seoPlugin } from '@be-partner-labs/payload-seo/plugin'
+import { siteTextsPlugin } from '@be-partner-labs/payload-site-texts'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
@@ -11,6 +12,7 @@ import { Pages } from './collections/Pages'
 import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
 import { paths } from './paths'
+import { siteTexts, siteTextsTabs } from './siteTexts'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -30,5 +32,6 @@ export default buildConfig({
     redirectsPlugin({ collections: [Pages.slug], normalizePath: paths.normalizePath }),
     anonymousReadCap(),
     seoPlugin({ collections: [Pages.slug], siteUrl: 'http://localhost:3000', shareFields: true }),
+    siteTextsPlugin({ texts: siteTexts, tabs: siteTextsTabs }),
   ],
 })

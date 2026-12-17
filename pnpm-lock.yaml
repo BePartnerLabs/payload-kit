@@ -72,6 +72,15 @@ importers:
         specifier: 3.94.0
         version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
 
+  packages/payload-site-texts:
+    devDependencies:
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      payload:
+        specifier: 3.94.0
+        version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
+
   sandbox:
     dependencies:
       '@aws-sdk/client-s3':
@@ -92,6 +101,9 @@ importers:
       '@be-partner-labs/payload-seo':
         specifier: workspace:*
         version: link:../packages/payload-seo
+      '@be-partner-labs/payload-site-texts':
+        specifier: workspace:*
+        version: link:../packages/payload-site-texts
       '@payloadcms/db-sqlite':
         specifier: 3.94.0
         version: 3.94.0(payload@3.94.0(graphql@16.15.0)(typescript@7.0.2))

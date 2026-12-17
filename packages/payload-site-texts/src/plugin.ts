@@ -1,0 +1,94 @@
+import type { Access, GlobalAfterChangeHook, GlobalConfig, Plugin } from 'payload'
+import type { SiteTextProblem, SiteTexts } from './defineSiteTexts.js'
+import { resolveTabs, type SiteTextsTab } from './tabs.js'
+
+export type SiteTextsPluginOptions = {
+  /** The definition from `defineSiteTexts`, shared with the loader. */
+  texts: SiteTexts
+  /** Slug of the global. Default `site-texts`. Use the same one in the loader. */
+  slug?: string
+  /** Tabs of the admin field, by section. Default: one tab with every section. */
+  tabs?: SiteTextsTab[]
+  /** Path of the admin field component, like any Payload component path. Default: Payload's JSON field. */
+  fieldComponent?: string
+  /** `afterChange` hooks of the global, e.g. `revalidateSiteTexts()` from `/next`. */
+  afterChange?: GlobalAfterChangeHook[]
+  /** Default: read is public (the texts are on every page); update is Payload's default (any logged-in user). */
+  access?: { read?: Access; update?: Access }
+  /** Error shown when a text can't be saved. Default: neutral English. */
+  describeProblem?: (key: string, problem: SiteTextProblem) => string
+  /** Any other global override (label, admin group, description…), merged last. */
+  overrides?: Partial<Omit<GlobalConfig, 'slug' | 'fields'>>
+}
+
+const defaultDescribe = (key: string, problem: SiteTextProblem) => {
+  if (problem.type === 'braces') return `${key}: the curly braces do not match.`
+  if (problem.type === 'length') return `${key}: ${problem.max} characters maximum.`
+  const names = problem.expected.map((name) => `{${name}}`).join(', ')
+  return `${key}: it must keep exactly these variables: ${names || 'none'}.`
+}
+
+/**
+ * A global with the fixed texts of the site that editors can change without a
+ * deploy. It stores only what changed, in one localized `json` field: a new
+ * label in the code needs no migration. Versions are on so a bad change can be
+ * rolled back.
+ */
+export const siteTextsPlugin =
+  ({
+    texts,
+    slug = 'site-texts',
+    tabs,
+    fieldComponent,
+    afterChange = [],
+    access = {},
+    describeProblem = defaultDescribe,
+    overrides = {},
+  }: SiteTextsPluginOptions): Plugin =>
+  (config) => {
+    const global: GlobalConfig = {
+      slug,
+      label: 'Site texts',
+      admin: {
+        description:
+          'Labels, buttons and messages that are not part of any page. Leave a field empty to keep the current text.',
+      },
+      access: { read: () => true, ...access },
+      versions: true,
+      ...overrides,
+      hooks: {
+        ...overrides.hooks,
+        afterChange: [...afterChange, ...(overrides.hooks?.afterChange ?? [])],
+      },
+      fields: [
+        {
+          name: 'overrides',
+          type: 'json',
+          localized: Boolean(config.localization),
+          label: 'Texts',
+          admin: {
+            ...(fieldComponent ? { components: { Field: fieldComponent } } : {}),
+            custom: {
+              siteTexts: {
+                tabs: resolveTabs(texts, tabs ?? []),
+                defaultLocale: texts.defaultLocale,
+              },
+            },
+          },
+          hooks: {
+            beforeValidate: [({ value }) => texts.clean(value)],
+          },
+          validate: (value, { req }) => {
+            const locale = texts.resolveLocale(req?.locale)
+            for (const [key, text] of Object.entries(texts.clean(value))) {
+              const problem = texts.problem(key, text, locale)
+              if (problem) return describeProblem(key, problem)
+            }
+            return true
+          },
+        },
+      ],
+    }
+
+    return { ...config, globals: [...(config.globals ?? []), global] }
+  }
