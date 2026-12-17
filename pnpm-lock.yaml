@@ -30,6 +30,15 @@ importers:
         specifier: 3.94.0
         version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
 
+  packages/payload-consent:
+    devDependencies:
+      next:
+        specifier: 16.4.6
+        version: 16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
+      payload:
+        specifier: 3.94.0
+        version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
+
   packages/payload-hello:
     devDependencies:
       payload:
@@ -107,6 +116,9 @@ importers:
       '@be-partner-labs/payload-audit':
         specifier: workspace:*
         version: link:../packages/payload-audit
+      '@be-partner-labs/payload-consent':
+        specifier: workspace:*
+        version: link:../packages/payload-consent
       '@be-partner-labs/payload-hello':
         specifier: workspace:*
         version: link:../packages/payload-hello
