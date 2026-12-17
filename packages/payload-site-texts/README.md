@@ -86,23 +86,23 @@ it('every editable section has a tab', () => {
 
 **`siteTextsPlugin`**:
 
-| Opción            | Por defecto                            | Qué                                                                          |
-| ----------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
-| `texts`           | —                                      | La definición de `defineSiteTexts`.                                          |
-| `slug`            | `site-texts`                           | Slug del global; el mismo en el loader.                                      |
-| `tabs`            | una pestaña con todo                   | Pestañas del editor, por sección. Una sección sin pestaña cae en la primera. |
-| `fieldComponent`  | el campo JSON de Payload               | Path del componente del campo, como cualquier componente de Payload.         |
-| `afterChange`     | `[]`                                   | Hooks del global, p. ej. `revalidateSiteTexts()`.                            |
-| `access`          | `read` público; `update` el de Payload | El texto está en todas las páginas, así que se lee sin sesión.               |
-| `describeProblem` | inglés neutro                          | El mensaje de error al guardar.                                              |
-| `overrides`       | —                                      | Cualquier otra opción del global (label, grupo, descripción), al final.      |
+| Opción            | Por defecto                | Qué                                                                                                                       |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `texts`           | —                          | La definición de `defineSiteTexts`.                                                                                       |
+| `slug`            | `site-texts`               | Slug del global; el mismo en el loader.                                                                                   |
+| `tabs`            | una pestaña con todo       | Pestañas del editor, por sección. Una sección sin pestaña cae en la primera.                                              |
+| `fieldComponent`  | el campo JSON de Payload   | Path del componente del campo, como cualquier componente de Payload.                                                      |
+| `afterChange`     | `[]`                       | Hooks del global, p. ej. `revalidateSiteTexts()`.                                                                         |
+| `access`          | el de Payload (con sesión) | La página los lee por el loader, sin pasar por el acceso. Abrir `read` solo si algo fuera del sitio los necesita por API. |
+| `describeProblem` | inglés neutro              | El mensaje de error al guardar.                                                                                           |
+| `overrides`       | —                          | Cualquier otra opción del global (label, grupo, descripción), al final.                                                   |
 
-**`createSiteTextsLoader`** (`/next`): `payload` (función, solo se llama si no hay caché), `texts`, `slug`, `tag` (por defecto el slug), `onError`. Devuelve `overrides(locale)` y `messages(locale, base)`. Lee con `overrideAccess: false` y sin respaldo de idioma: el respaldo de un texto es el archivo de ese idioma.
+**`createSiteTextsLoader`** (`/next`): `payload` (función, solo se llama si no hay caché), `texts`, `slug`, `tag` (por defecto el slug), `onError`. Devuelve `overrides(locale)` y `messages(locale, base)`. Lee con `overrideAccess: true` (código de servidor: el global sigue cerrado a la API) y sin respaldo de idioma: el respaldo de un texto es el archivo de ese idioma.
 
 **`revalidateSiteTexts`** (`/next`): `tag` (por defecto `site-texts`), `profile` (por defecto `{ expire: 0 }`: quien cambia un rótulo recarga y lo ve). Los scripts y seeds pasan `context: { disableRevalidate: true }`; fuera de un request solo deja un warning.
 
 ## Límites
 
 - Una clave editable solo reemplaza un texto que ya existe en el archivo: no agrega mensajes ni cambia su forma.
-- Si el sitio usa `@be-partner-labs/payload-audit`, declarar el global como público: `public: { 'site-texts': { read: 'open' } }`.
+- El global no se lee por API sin sesión. Si el sitio lo abre con `access.read` y usa `@be-partner-labs/payload-audit`, declararlo: `public: { 'site-texts': { read: 'open' } }`.
 - El editor por pestañas del admin llega en un próximo PR (`/ui`); mientras tanto, el campo es el JSON de Payload.

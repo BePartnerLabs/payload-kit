@@ -13,7 +13,7 @@ export type SiteTextsPluginOptions = {
   fieldComponent?: string
   /** `afterChange` hooks of the global, e.g. `revalidateSiteTexts()` from `/next`. */
   afterChange?: GlobalAfterChangeHook[]
-  /** Default: read is public (the texts are on every page); update is Payload's default (any logged-in user). */
+  /** Default: Payload's (a logged-in user) for read and update. The site renders the texts through the loader, which skips access on the server; open `read` only if something outside the site needs them from the API. */
   access?: { read?: Access; update?: Access }
   /** Error shown when a text can't be saved. Default: neutral English. */
   describeProblem?: (key: string, problem: SiteTextProblem) => string
@@ -53,7 +53,7 @@ export const siteTextsPlugin =
         description:
           'Labels, buttons and messages that are not part of any page. Leave a field empty to keep the current text.',
       },
-      access: { read: () => true, ...access },
+      access,
       versions: true,
       ...overrides,
       hooks: {
