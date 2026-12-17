@@ -24,6 +24,12 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(happy-dom@20.14.6)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/payload-audit:
+    devDependencies:
+      payload:
+        specifier: 3.94.0
+        version: 3.94.0(graphql@16.15.0)(typescript@7.0.2)
+
   packages/payload-hello:
     devDependencies:
       payload:
@@ -71,6 +77,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 3.1189.0
         version: 3.1189.0
+      '@be-partner-labs/payload-audit':
+        specifier: workspace:*
+        version: link:../packages/payload-audit
       '@be-partner-labs/payload-hello':
         specifier: workspace:*
         version: link:../packages/payload-hello
