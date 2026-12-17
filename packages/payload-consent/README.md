@@ -47,17 +47,48 @@ const state = await getConsent(consent)
 const loadAnalytics = hasConsent(state, 'analytics')
 ```
 
-Hasta que llegue el banner del paquete (`/react` y `/ui`), el sitio guarda una decisión así:
+```tsx
+// app/(frontend)/layout.tsx — el banner, con la decisión leída en el servidor (sin parpadeo)
+;<ConsentBar initial={state} />
 
-```ts
-const state = consent.decide({ analytics: true })
-document.cookie = consent.cookie(state, { secure: location.protocol === 'https:' })
-fetch('/api/consent-logs/record', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ consentId: state.id, choices: state.choices }),
-})
+// ConsentBar.tsx
+;('use client')
+import { ConsentProvider } from '@be-partner-labs/payload-consent/react'
+import { ConsentBanner, ConsentPreferencesButton } from '@be-partner-labs/payload-consent/ui'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+
+export const ConsentBar = ({ initial }) => {
+  const router = useRouter()
+  const t = useTranslations('consent') // o los textos de payload-site-texts
+  return (
+    // router.refresh(): el layout vuelve a leer la cookie y carga o saca analytics
+    <ConsentProvider consent={consent} initial={initial} onChange={() => router.refresh()}>
+      <ConsentBanner
+        labels={{
+          title: t('title'),
+          description: t('description'),
+          acceptAll: t('acceptAll'),
+          reject: t('reject'),
+          preferences: t('preferences'),
+          save: t('save'),
+          necessary: t('necessary'),
+          necessaryDescription: t('necessaryDescription'),
+          policy: t('policy'),
+        }}
+        categories={{
+          analytics: { label: t('analytics'), description: t('analyticsDescription') },
+        }}
+        policyHref={localizedPolicyPath}
+        renderLink={(props) => <Link {...props} />}
+      />
+      <ConsentPreferencesButton label={t('reopen')} />
+    </ConsentProvider>
+  )
+}
 ```
+
+Sin `/ui`, `useConsent()` (`/react`) da el estado y las acciones para un banner propio: `state`, `decided`, `open`, `expanded`, `draft`, `setDraft`, `acceptAll`, `reject`, `save`, `expand`, `reopen`. Cada decisión escribe la cookie (`Secure` en https), manda el log sin esperarlo (`keepalive`) y llama a `onChange`.
 
 ## Opciones
 
@@ -77,8 +108,15 @@ fetch('/api/consent-logs/record', {
 
 **`getConsent(consent)`** (`/next`): la decisión desde la cookie del request, o `null`.
 
+**`ConsentProvider`** (`/react`): `consent`, `initial` (de `getConsent`), `endpoint` (`/api/consent-logs/record`; `false` sin log), `onChange`.
+
+**`ConsentBanner`** (`/ui`): `labels` (todos los textos; el paquete no trae ninguno), `categories` (rótulo y descripción de cada una), `policyHref`, `renderLink`, `className`. Rechazar está al mismo nivel que aceptar, y en preferencias cada categoría empieza apagada. No se muestra después de decidir.
+
+**`ConsentPreferencesButton`** (`/ui`): `label` (nombre accesible), `children` (por defecto un ícono neutro). Solo aparece después de una decisión, para volver a abrir las preferencias.
+
+Estilos neutros (colores del sistema, `Canvas`/`CanvasText`), ajustables con custom properties: `--consent-background`, `--consent-color`, `--consent-border-color`, `--consent-accent`, `--consent-accent-color`, `--consent-radius`, `--consent-shadow`, `--consent-inset`, `--consent-gap`, `--consent-z-index`, `--consent-font`.
+
 ## Límites
 
 - Si el sitio usa `@be-partner-labs/payload-audit`, el endpoint aparece como `endpoint-unreviewed`: declararlo en `reviewedEndpoints` (`'consent-logs:POST /record'`).
 - El texto del banner y la política de cookies son del sitio y conviene que los valide su asesor legal: el paquete da la mecánica, no el texto.
-- El banner (`/react`, `/ui`) llega en un próximo PR.

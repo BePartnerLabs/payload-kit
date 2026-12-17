@@ -1,0 +1,145 @@
+/* payload-consent banner. Neutral by default; public knobs are --consent-*,
+   set them on :root or on .consent-banner / .consent-reopen. */
+
+.consent-banner,
+.consent-reopen {
+  --_bg: var(--consent-background, Canvas);
+  --_text: var(--consent-color, CanvasText);
+  --_border: var(--consent-border-color, color-mix(in srgb, currentColor 20%, transparent));
+  --_radius: var(--consent-radius, 0.5rem);
+  --_shadow: var(--consent-shadow, 0 0.5rem 2rem rgb(0 0 0 / 0.15));
+  --_inset: var(--consent-inset, 1rem);
+  --_z: var(--consent-z-index, 1000);
+  --_accent: var(--consent-accent, CanvasText);
+  --_accent-text: var(--consent-accent-color, Canvas);
+  --_gap: var(--consent-gap, 0.75rem);
+  --_font: var(--consent-font, inherit);
+}
+
+.consent-banner {
+  position: fixed;
+  inset-block-end: var(--_inset);
+  inset-inline-end: var(--_inset);
+  z-index: var(--_z);
+  display: flex;
+  flex-direction: column;
+  gap: var(--_gap);
+  box-sizing: border-box;
+  width: min(26rem, calc(100vw - 2 * var(--_inset)));
+  padding: calc(var(--_gap) * 1.5);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: var(--_bg);
+  color: var(--_text);
+  box-shadow: var(--_shadow);
+  font: var(--_font);
+}
+
+.consent-banner[data-anchor="start"] {
+  inset-inline-start: var(--_inset);
+  inset-inline-end: auto;
+}
+
+.consent-banner__text {
+  margin: 0;
+}
+
+.consent-banner__link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.consent-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--_gap) * 0.5);
+}
+
+.consent-banner__button {
+  flex: 1 1 auto;
+  padding: 0.5em 1em;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.consent-banner__button--primary {
+  border-color: var(--_accent);
+  background: var(--_accent);
+  color: var(--_accent-text);
+}
+
+.consent-banner__preferences {
+  display: flex;
+  flex-direction: column;
+  gap: var(--_gap);
+}
+
+.consent-banner__switch {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--_gap) * 0.75);
+  cursor: pointer;
+}
+
+.consent-banner__switch input {
+  flex: none;
+  margin-block-start: 0.2em;
+  accent-color: var(--_accent);
+}
+
+.consent-banner__switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.consent-banner__switch-label {
+  font-weight: 600;
+}
+
+.consent-banner__switch-description {
+  font-size: 0.875em;
+  opacity: 0.8;
+}
+
+.consent-reopen {
+  position: fixed;
+  inset-block-end: var(--_inset);
+  inset-inline-start: var(--_inset);
+  z-index: var(--_z);
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--_border);
+  border-radius: 50%;
+  background: var(--_bg);
+  color: var(--_text);
+  box-shadow: var(--_shadow);
+  cursor: pointer;
+}
+
+.consent-banner__button:focus-visible,
+.consent-reopen:focus-visible,
+.consent-banner__switch input:focus-visible {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .consent-banner {
+    animation: consent-banner-in 160ms ease-out;
+  }
+}
+
+@keyframes consent-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}

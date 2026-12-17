@@ -2,7 +2,8 @@
 
 Verificado: 2026-12-17
 
-- `payload` `^3.94.0` y, para `/next`, `next` `>=16.4.0 <17` (peers).
+- `payload` `^3.94.0`, `react` `^19` y, para `/next`, `next` `>=16.4.0 <17` (peers).
+- Los textos del banner en el sitio (site texts o next-intl), en cada idioma.
 - La colección `consent-logs` es nueva: generar y correr la migración.
 - Un limitador para el endpoint público (`rateLimit`), idealmente además de una regla en el firewall de la plataforma.
 - Una página de política de cookies a la que enlazar desde el banner.
