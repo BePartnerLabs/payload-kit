@@ -1,4 +1,5 @@
-import { verifyProposalSession } from '@be-partner-labs/payload-proposals/next'
+import { defineProposals } from '@be-partner-labs/payload-proposals'
+import { getProposalsMenu, verifyProposalSession } from '@be-partner-labs/payload-proposals/next'
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -27,5 +28,16 @@ describe('payload-proposals in a real Payload', () => {
     expect(await verifyProposalSession(payload, cookie(token ?? ''))).toBe(true)
     expect(await verifyProposalSession(payload, cookie('not-a-jwt'))).toBe(false)
     expect(await verifyProposalSession(payload, new Headers())).toBe(false)
+
+    const proposals = defineProposals({
+      proposals: [{ id: 'home-b', name: 'Home B', matches: '/', example: '/' }],
+    })
+    const withProposal = new Headers({ cookie: `payload-token=${token}; proposal=home-b` })
+    expect(await getProposalsMenu(proposals, payload, withProposal)).toEqual({
+      items: [{ id: 'home-b', name: 'Home B', href: '/?proposal=home-b' }],
+      current: 'home-b',
+      offHref: '?proposal=off',
+    })
+    expect(await getProposalsMenu(proposals, payload, cookie('not-a-jwt'))).toBeNull()
   })
 })

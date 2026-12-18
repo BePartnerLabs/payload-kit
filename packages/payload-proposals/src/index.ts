@@ -6,3 +6,9 @@ export {
   type Proposals,
   type SplitPath,
 } from './defineProposals.js'
+export {
+  type ProposalsMenuData,
+  type ProposalsMenuItem,
+  type ProposalsMenuOptions,
+  proposalsMenu,
+} from './menu.js'
