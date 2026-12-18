@@ -8,8 +8,13 @@ vi.mock('next/navigation.js', () => ({
   },
 }))
 
-const { createProposalsProxy, proposalMetadata, requireProposalSession, verifyProposalSession } =
-  await import('./index.js')
+const {
+  createProposalsProxy,
+  getProposalsMenu,
+  proposalMetadata,
+  requireProposalSession,
+  verifyProposalSession,
+} = await import('./index.js')
 
 const proposals = defineProposals({
   proposals: [{ id: 'b', name: 'B', matches: '/pricing', example: '/pricing' }],
@@ -92,5 +97,23 @@ describe('variant page helpers', () => {
     await expect(requireProposalSession(payload(null), new Headers())).rejects.toThrow(
       'NEXT_NOT_FOUND',
     )
+  })
+})
+
+describe('getProposalsMenu', () => {
+  const payload = (user: unknown) =>
+    ({ auth: async () => ({ user }) }) as unknown as Parameters<typeof getProposalsMenu>[1]
+
+  it('gives nothing to the public', async () => {
+    expect(await getProposalsMenu(proposals, payload(null), new Headers())).toBeNull()
+  })
+
+  it('reads the current proposal from the httpOnly cookie', async () => {
+    const headers = new Headers({ cookie: 'payload-token=jwt; proposal=b' })
+    expect(await getProposalsMenu(proposals, payload({ id: 1 }), headers)).toEqual({
+      items: [{ id: 'b', name: 'B', href: '/pricing?proposal=b' }],
+      current: 'b',
+      offHref: '?proposal=off',
+    })
   })
 })
