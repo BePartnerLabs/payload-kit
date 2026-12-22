@@ -45,7 +45,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@be-partner-labs/payload-consent": "0.8.0",
+    "@be-partner-labs/payload-consent": "workspace:*",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "graphql": "16.15.0",
