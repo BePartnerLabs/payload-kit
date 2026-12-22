@@ -4,5 +4,3 @@ packages:
 allowBuilds:
   # Transitive (vitest/payload); its prebuilt platform binary works without the postinstall script.
   esbuild: false
-minimumReleaseAgeExclude:
-  - "@be-partner-labs/payload-consent@0.6.0"

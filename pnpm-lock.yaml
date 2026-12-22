@@ -27,8 +27,8 @@ importers:
   packages/payload-analytics:
     devDependencies:
       '@be-partner-labs/payload-consent':
-        specifier: 0.6.0
-        version: 0.6.0(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.15.0)(typescript@7.1.2))(react@19.3.1)
+        specifier: workspace:*
+        version: link:../payload-consent
       '@types/react':
         specifier: 19.3.4
         version: 19.3.4
@@ -397,13 +397,6 @@ packages:
   '@babel/types@7.29.20':
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
-
-  '@be-partner-labs/payload-consent@0.6.0':
-    resolution: {integrity: sha512-PQWMzHqVABE/o19EvXT6nhu+f6DdG4ql4xW6N0nLUbNULTfAb/IbdqssuUb+L/kV7QgBELuMPgUdrjwvmjP3cw==}
-    peerDependencies:
-      next: '>=16.4.0 <17'
-      payload: ^3.94.0
-      react: ^19.0.0
 
   '@biomejs/biome@2.6.11':
     resolution: {integrity: sha512-wq+B0OXvf8+cCQZmkkxA86PGQnzoDnfi5H3fKGMxVSR01eM9ujMHddkTbxGjt1uiUey/H7R6+7NJo7Z6HMY3uA==}
@@ -3741,12 +3734,6 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
-
-  '@be-partner-labs/payload-consent@0.6.0(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.15.0)(typescript@7.1.2))(react@19.3.1)':
-    dependencies:
-      next: 16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
-      payload: 3.97.0(graphql@16.15.0)(typescript@7.1.2)
-      react: 19.3.1
 
   '@biomejs/biome@2.6.11':
     optionalDependencies:
