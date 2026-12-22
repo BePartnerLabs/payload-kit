@@ -95,9 +95,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-texts': SiteText;
+    analytics: Analytics;
   };
   globalsSelect: {
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
+    analytics: AnalyticsSelect<false> | AnalyticsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -481,10 +483,38 @@ export interface SiteText {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics".
+ */
+export interface Analytics {
+  id: number;
+  /**
+   * In Google Analytics: Admin, Data streams, your website.
+   */
+  ga4MeasurementId?: string | null;
+  /**
+   * In Meta's Events Manager. Digits only.
+   */
+  metaPixelId?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-texts_select".
  */
 export interface SiteTextsSelect<T extends boolean = true> {
   overrides?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics_select".
+ */
+export interface AnalyticsSelect<T extends boolean = true> {
+  ga4MeasurementId?: T;
+  metaPixelId?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

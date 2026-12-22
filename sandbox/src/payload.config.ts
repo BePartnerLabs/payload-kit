@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { analyticsPlugin } from '@be-partner-labs/payload-analytics'
 import { consentPlugin } from '@be-partner-labs/payload-consent'
 import { helloPlugin } from '@be-partner-labs/payload-hello'
 import { redirectsPlugin } from '@be-partner-labs/payload-redirects'
@@ -37,5 +38,6 @@ export default buildConfig({
     seoPlugin({ collections: [Pages.slug], siteUrl: 'http://localhost:3000', shareFields: true }),
     siteTextsPlugin({ texts: siteTexts, tabs: siteTextsTabs }),
     consentPlugin({ consent, rateLimit: consentRateLimit }),
+    analyticsPlugin(),
   ],
 })
