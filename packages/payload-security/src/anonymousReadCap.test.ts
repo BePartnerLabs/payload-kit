@@ -74,6 +74,11 @@ describe('anonymousReadCap', () => {
       limit: 100,
     })
     expect(hook({ args, operation: 'read', req: { payloadAPI: 'local' } })).toBe(args)
+    // Server code with the visitor's req (relations being filled, an endpoint reading a cart)
+    for (const overrideAccess of [true, false]) {
+      const local = { ...args, overrideAccess }
+      expect(hook({ args: local, operation: 'read', req: { payloadAPI: 'REST' } })).toBe(local)
+    }
     expect(hook({ args, operation: 'update', req: { payloadAPI: 'REST' } })).toBe(args)
   })
 })

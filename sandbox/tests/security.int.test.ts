@@ -1,6 +1,6 @@
 import config from '@payload-config'
 import { REST_GET } from '@payloadcms/next/routes'
-import { getPayload, type Payload } from 'payload'
+import { createLocalReq, getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 let payload: Payload
@@ -27,6 +27,27 @@ describe('payload-security in a real Payload', () => {
     const body = (await res.json()) as { limit: number }
     expect(res.status).toBe(200)
     expect(body.limit).toBe(100)
+  })
+
+  it('fills every related document, however many the page has', async () => {
+    const related: number[] = []
+    for (let i = 0; i < 101; i++) {
+      const data = { title: `Related ${i}`, slug: `related-${i}` }
+      related.push((await payload.create({ collection: 'pages', data })).id)
+    }
+    await payload.create({ collection: 'pages', data: { title: 'Hub', slug: 'hub', related } })
+
+    const res = await get('where[slug][equals]=hub&depth=1')
+    const { docs } = (await res.json()) as { docs: { related: unknown[] }[] }
+    const filled = docs[0]?.related.filter((page) => typeof page === 'object' && page !== null)
+    expect(filled).toHaveLength(101)
+  })
+
+  it('leaves a server read made while answering an anonymous request alone', async () => {
+    const req = await createLocalReq({}, payload)
+    req.payloadAPI = 'REST'
+    const res = await payload.find({ collection: 'pages', limit: 500, req })
+    expect(res.limit).toBe(500)
   })
 
   it('gives the private file URL only to a user who can read the record', async () => {

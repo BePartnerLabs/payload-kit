@@ -39,6 +39,14 @@ export const capReadArgs = <T extends ReadArgs>(args: T, cap: ReadCap = {}): T =
 export const isAnonymousRemote = (req: RequestLike): boolean =>
   Boolean(req) && !req?.user && req?.payloadAPI !== 'local'
 
+/**
+ * Whether the read comes from server code, even with a visitor's `req`: the Local API always sets
+ * `overrideAccess`, REST and GraphQL never do. Payload fills relations this way, with a single
+ * `pagination: false` query per collection: capping it would drop related documents silently.
+ */
+const isServerRead = (args: { overrideAccess?: boolean } | undefined): boolean =>
+  args?.overrideAccess !== undefined
+
 export type AnonymousReadCapOptions = ReadCap & {
   /** Collection slugs to cap. Default: all. */
   collections?: string[]
@@ -53,7 +61,8 @@ export type AnonymousReadCapOptions = ReadCap & {
  * can repeat it.
  *
  * A `beforeOperation` hook rather than `config.maxDepth`: that would also cap
- * the site's own Local API reads. Logged-in users (the admin) are not capped.
+ * the site's own Local API reads, which stay whole even while answering an
+ * anonymous request. Logged-in users (the admin) are not capped.
  * It lowers the cost of the worst request, not the number of requests: rate
  * limiting belongs in the platform firewall.
  */
@@ -63,7 +72,9 @@ export const anonymousReadCap =
     const { collections, globals, ...cap } = options
     // biome-ignore lint/suspicious/noExplicitAny: one hook for every collection and global; only depth, limit and pagination are read
     const hook = ({ args, operation, req }: any) =>
-      operation === 'read' && isAnonymousRemote(req ?? args?.req) ? capReadArgs(args, cap) : args
+      operation === 'read' && isAnonymousRemote(req ?? args?.req) && !isServerRead(args)
+        ? capReadArgs(args, cap)
+        : args
 
     const applies = (list: string[] | undefined, slug: string) => !list || list.includes(slug)
 

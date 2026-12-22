@@ -9,5 +9,6 @@ export const Pages: CollectionConfig = {
     { name: 'title', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true },
     { name: 'content', type: 'richText' },
+    { name: 'related', type: 'relationship', relationTo: 'pages', hasMany: true },
   ],
 }
