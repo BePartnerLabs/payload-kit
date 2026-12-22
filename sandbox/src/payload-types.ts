@@ -176,6 +176,7 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
+  related?: (number | Page)[] | null;
   hello?: string | null;
   meta?: {
     title?: string | null;
@@ -363,6 +364,7 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   content?: T;
+  related?: T;
   hello?: T;
   meta?:
     | T

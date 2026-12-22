@@ -17,8 +17,10 @@ plugins: [anonymousReadCap()] // depth ≤ 2, limit ≤ 100
 
 Las colecciones públicas se leen sin sesión a propósito, pero `/api/pages?limit=0&depth=10` es barato de pedir y caro de responder, y cualquiera puede repetirlo. El plugin recorta `depth` y `limit` (`limit=0` y `pagination=false` cuentan como «todo») solo cuando:
 
-- la lectura llega por REST o GraphQL (la **Local API**, que es por donde lee el sitio, no se toca), y
+- la lectura llega por REST o GraphQL (la **Local API**, que es por donde lee el sitio, no se toca, aunque reciba el `req` de un visitante), y
 - no hay sesión (el admin pide lo que necesita).
+
+El tope es del pedido, no de sus relaciones: un documento con 300 relacionados los trae completos hasta `maxDepth`. Un endpoint propio que pase a la Local API un `limit` escrito por el visitante tiene que acotarlo por su cuenta.
 
 Es un hook `beforeOperation` y no `config.maxDepth`, porque eso también recortaría las lecturas del propio sitio.
 
