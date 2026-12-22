@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-analytics",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Tags de medición (GA4 y Meta Pixel) y eventos web generales: carga tras el consentimiento, bloqueo en URLs privadas y un despacho único para ambos.",
   "type": "module",
   "license": "MIT",
@@ -45,7 +45,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@be-partner-labs/payload-consent": "0.6.0",
+    "@be-partner-labs/payload-consent": "0.8.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "graphql": "16.15.0",
@@ -55,7 +55,7 @@
     "react-dom": "19.3.1"
   },
   "peerDependencies": {
-    "@be-partner-labs/payload-consent": ">=0.6.0",
+    "@be-partner-labs/payload-consent": ">=0.8.0",
     "payload": "^3.94.0",
     "react": "^19.0.0"
   },
