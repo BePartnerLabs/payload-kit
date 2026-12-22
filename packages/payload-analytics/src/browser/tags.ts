@@ -31,6 +31,8 @@ const addScript = (src: string) => {
  */
 export function loadGoogleAnalytics(id: string, config?: Record<string, unknown>) {
   const w = tagWindow()
+  // Loaded before and stopped by stopTags: accepting again turns it back on.
+  w[`ga-disable-${id}`] = false
   if (w.gtag) return
   w.dataLayer ??= []
   w.gtag = function gtag() {
@@ -49,7 +51,11 @@ export function loadGoogleAnalytics(id: string, config?: Record<string, unknown>
  */
 export function loadMetaPixel(id: string) {
   const w = tagWindow()
-  if (w.fbq) return
+  if (w.fbq) {
+    // Loaded before and stopped by stopTags: accepting again turns it back on.
+    w.fbq('consent', 'grant')
+    return
+  }
   const fbq = ((...args: unknown[]) => {
     if (fbq.callMethod) fbq.callMethod(...args)
     else fbq.queue.push(args)

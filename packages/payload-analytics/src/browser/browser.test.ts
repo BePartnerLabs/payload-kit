@@ -68,6 +68,8 @@ describe('loading the tags', () => {
       ['set', 'autoConfig', false, metaPixel],
       ['init', metaPixel],
       ['track', 'PageView'],
+      // the second call only grants again (after a revoke it turns the pixel back on)
+      ['consent', 'grant'],
     ])
   })
 
@@ -80,6 +82,12 @@ describe('loading the tags', () => {
     expect(w.fbq?.queue).not.toContainEqual(['consent', 'revoke'])
     expect(stopTags({ ga4, metaPixel }, { marketing: true })).toBe(true)
     expect(w.fbq?.queue).toContainEqual(['consent', 'revoke'])
+    // accepting again turns them back on, without loading twice
+    loadGoogleAnalytics(ga4)
+    loadMetaPixel(metaPixel)
+    expect(w[`ga-disable-${ga4}`]).toBe(false)
+    expect(w.fbq?.queue.at(-1)).toEqual(['consent', 'grant'])
+    expect(scripts()).toHaveLength(2)
   })
 })
 
