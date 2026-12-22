@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-security
 
+## 0.6.0
+
+### Patch Changes
+
+- 884eea6: `anonymousReadCap` no longer caps the reads the server makes while answering an anonymous request. Payload fills relations with one `pagination: false` query per collection, so a response with more than `maxLimit` related documents left the rest as ids. The cap still applies to the request itself.
+
 ## 0.5.0
 
 No changes in this release.

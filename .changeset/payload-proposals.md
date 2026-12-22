@@ -1,5 +1,0 @@
----
-"@be-partner-labs/payload-proposals": minor
----
-
-Admin menu for proposals: `proposalsMenu` (core) and `getProposalsMenu` (`/next`) build the menu's data on the server, only for a verified session; `useProposalsMenu` (`/react`) is its headless state and `ProposalsMenu` (`/ui`) a neutral menu styled with `--proposals-*`.
