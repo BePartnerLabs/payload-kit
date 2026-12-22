@@ -6,17 +6,65 @@ Tags de medición, Google Analytics 4 y Meta Pixel, y los eventos web generales,
 - **Nunca en URLs privadas.** Los dos tags mandan la URL completa y el referrer: si alguno trae `token`, `email` o `accessToken` (configurable), no se cargan.
 - **Un solo despacho.** `track` manda cada parte a su tag y no hace nada con un tag que no está cargado (sin consentimiento, sin ID): nunca lanza.
 
-| Entrada    | Qué trae                                                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `/browser` | Carga de los tags, `stopTags`, URLs privadas, `track` y los eventos. Sin Payload ni React: sirve también en un sitio Astro. |
+| Entrada                              | Qué trae                                                                                                                          |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `@be-partner-labs/payload-analytics` | `analyticsPlugin`, `analyticsFields`, `getAnalyticsIds`, `cleanIds`. Los IDs en el admin, validados, y su lectura en el servidor. |
+| `/browser`                           | Carga de los tags, `stopTags`, URLs privadas, `track` y los eventos. Sin Payload ni React: sirve también en un sitio Astro.       |
 
-El plugin de Payload (los IDs en un global, validados) y el componente de React condicionado a `payload-consent` llegan en los próximos PRs.
+El componente de React condicionado a `payload-consent` llega en el próximo PR.
 
 ```sh
 pnpm add @be-partner-labs/payload-analytics
 ```
 
-## Uso
+## Los IDs en el admin
+
+```ts
+// payload.config.ts
+import { analyticsPlugin } from '@be-partner-labs/payload-analytics'
+
+plugins: [
+  // su propio global «Analytics» (slug `analytics`), cerrado a la API
+  analyticsPlugin(),
+  // o en un global que el sitio ya tiene, dentro de un grupo
+  // analyticsPlugin({ global: 'site-settings', group: 'analytics' }),
+]
+```
+
+Agrega `ga4MeasurementId` y `metaPixelId`: les quita los espacios de un pegado y rechaza lo que no es un ID, con un mensaje que explica el formato. Un campo vacío vale: ese tag no se carga. Agregar el plugin necesita una migración (un global nuevo o dos columnas).
+
+| Opción        | Por defecto                      | Qué                                                                                    |
+| ------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| `global`      | —                                | Slug de un global existente donde agregar los campos. Si no existe, falla al arrancar. |
+| `slug`        | `analytics`                      | Slug del global propio (sin `global`).                                                 |
+| `group`       | —                                | Nombre de un grupo que envuelve los dos campos.                                        |
+| `labels`      | inglés y español                 | Etiquetas, descripciones y mensajes de error.                                          |
+| `afterChange` | —                                | Hooks del global, por ejemplo para revalidar la caché.                                 |
+| `access`      | el de Payload (usuario logueado) | Solo para el global propio.                                                            |
+
+Para ponerlos donde quieras (una pestaña, otro grupo), usa `analyticsFields(labels)` en tu propio global.
+
+En el servidor, `getAnalyticsIds(payload, { global, group })` lee el global saltándose el access (el global sigue cerrado a la API) y devuelve `{ ga4?, metaPixel? }` limpios. Nunca lanza: si no puede leer, deja un error en el log y el sitio funciona sin medición. El layout lo llama en cada página, así que conviene cachearlo:
+
+```ts
+// src/analytics.ts
+import { getAnalyticsIds } from '@be-partner-labs/payload-analytics'
+import config from '@payload-config'
+import { revalidateTag, unstable_cache } from 'next/cache'
+import { getPayload } from 'payload'
+
+export const getIds = unstable_cache(
+  async () => getAnalyticsIds(await getPayload({ config })),
+  ['analytics-ids'],
+  {
+    tags: ['analytics-ids'],
+  },
+)
+
+// en payload.config.ts: analyticsPlugin({ afterChange: [() => revalidateTag('analytics-ids', { expire: 0 })] })
+```
+
+## Uso en el navegador
 
 ```ts
 import {

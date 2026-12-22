@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1189.0",
+    "@be-partner-labs/payload-analytics": "workspace:*",
     "@be-partner-labs/payload-audit": "workspace:*",
     "@be-partner-labs/payload-consent": "workspace:*",
     "@be-partner-labs/payload-hello": "workspace:*",
