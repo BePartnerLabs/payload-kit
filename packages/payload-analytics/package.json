@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-analytics",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Tags de medición (GA4 y Meta Pixel) y eventos web generales: carga tras el consentimiento, bloqueo en URLs privadas y un despacho único para ambos.",
   "type": "module",
   "license": "MIT",
