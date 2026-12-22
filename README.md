@@ -66,14 +66,14 @@ pnpm sandbox:dev # Payload local con los paquetes del repo, ver sandbox/README.m
 ## Versionar y publicar
 
 1. Cada PR que cambia un paquete suma un changeset: `pnpm changeset`.
-2. Para sacar versión: `pnpm version-packages` (sube versiones y escribe los `CHANGELOG.md`), PR a `main`. **Mergear ese PR antes de publicar**: un release publica lo que hay en `main`.
-3. Ajustar el borrador del release: tag y título `v<versión>`, la que quedó en los `package.json`; no el número que propone release-drafter.
-4. Al publicar el release, `publish.yml` publica en npm las versiones que todavía no están, con trusted publishing (OIDC, sin token) y provenance.
+2. Con changesets pendientes, `version.yml` abre (y mantiene al día) el PR «chore: version packages», que sube las versiones y escribe los `CHANGELOG.md`. **Mergear ese PR antes de publicar**: un release publica lo que hay en `main`. Lo abre el `GITHUB_TOKEN`, así que no corre el CI: solo cambia versiones y CHANGELOG, que ya pasaron CI en sus PRs.
+3. El borrador del release se arma solo: tag y título `v<versión>` de los `package.json` (`scripts/kit-version.mjs`) y, arriba, la tabla con la versión y los cambios de cada paquete, sacados de su CHANGELOG. Si quedan changesets sin aplicar, la tabla lo avisa. Se rehace en cada push a `main`: no se edita a mano.
+4. Al publicar el release, `publish.yml` revisa que el tag sea la versión de los paquetes (si no, falla sin publicar) y `publish.yml` publica en npm las versiones que todavía no están, con trusted publishing (OIDC, sin token) y provenance.
 5. Aprobar en npmjs.com las versiones que quedan _staged_ y revisar el resumen del workflow: lista cada paquete como publicado, ya publicado o fallido.
 
-Si un paquete falla, el workflow igual intenta los demás y termina en rojo con la lista de los que fallaron. Se arregla la causa y se vuelve a correr el job: salta lo ya publicado. Un 404 en `npm publish` casi siempre es el trusted publisher del paquete (vencido o que no calza con `BePartnerLabs` / `payload-kit` / `publish.yml` / environment `publish`): se borra y se crea de nuevo en _Settings › Trusted publishing_ del paquete.
+Si un paquete falla, el workflow igual intenta los demás y termina en rojo con la lista de los que fallaron. Se arregla la causa y se vuelve a correr el job: salta lo ya publicado. Para volver a correrlo sin release: _Actions › publish › Run workflow_ en `main`. Un 404 en `npm publish` casi siempre es el trusted publisher del paquete (vencido o que no calza con `BePartnerLabs` / `payload-kit` / `publish.yml` / environment `publish`): se borra y se crea de nuevo en _Settings › Trusted publishing_ del paquete.
 
-**Paquete nuevo:** npm no deja configurar el trusted publisher de un paquete que no existe. La primera versión se publica a mano (`command npm publish --access public --provenance=false` desde su carpeta, después de `pnpm build`), se aprueba y se configura su trusted publisher; desde la siguiente versión la publica el workflow.
+**Paquete nuevo:** npm no deja configurar el trusted publisher de un paquete que no existe. La primera versión se publica a mano (`command npm publish --access public --provenance=false` desde su carpeta, después de `pnpm build`), se aprueba y se configura su trusted publisher **justo antes** de publicar el release que lo va a usar: npm hace expirar a las 48 h una configuración que no se usó en una publicación exitosa. Desde ahí la publica el workflow.
 
 **Todos los paquetes llevan la misma versión** (`fixed` en `.changeset/config.json`): una versión sube todos, aunque alguno no tenga cambios (su CHANGELOG dice «No changes in this release»). Así un sitio usa `payload-kit vX` en todos sus paquetes y no tiene que cruzar compatibilidades. El grupo es `@be-partner-labs/payload-*`; el sandbox se llama `@be-partner-labs/sandbox` para quedar fuera.
 

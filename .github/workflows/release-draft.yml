@@ -1,4 +1,7 @@
 name: release-draft
+# The draft is named after the packages' shared version (scripts/kit-version.mjs), so the
+# release tag always matches what publish uploads, and it carries a table of each package's
+# version and changes (packages-table), rebuilt on every push: never edit it by hand.
 on:
   push:
     branches: [main]
@@ -6,5 +9,19 @@ permissions:
   contents: write
   pull-requests: write
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.kit.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: kit
+        run: echo "version=$(node scripts/kit-version.mjs)" >> "$GITHUB_OUTPUT"
   release:
+    needs: version
     uses: BePartnerLabs/centralized-workflows/.github/workflows/release-drafter.yml@v1
+    with:
+      version: ${{ needs.version.outputs.version }}
+      packages-table: true
