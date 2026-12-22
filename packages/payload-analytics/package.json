@@ -1,0 +1,38 @@
+{
+  "name": "@be-partner-labs/payload-analytics",
+  "version": "0.6.0",
+  "description": "Tags de medición (GA4 y Meta Pixel) y eventos web generales: carga tras el consentimiento, bloqueo en URLs privadas y un despacho único para ambos.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-analytics"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-analytics#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "happy-dom": "20.14.6"
+  }
+}

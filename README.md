@@ -5,16 +5,17 @@ Se publican en npm, todos con la misma versión (changesets). Licencia MIT.
 
 ## Paquetes
 
-| Paquete                                                              | Qué hace                                                                |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [`@be-partner-labs/payload-redirects`](packages/payload-redirects)   | Redirects 301/302 con rutas normalizadas y tabla para el proxy          |
-| [`@be-partner-labs/payload-seo`](packages/payload-seo)               | JSON-LD, metadata de Next y plugin SEO oficial con defaults             |
-| [`@be-partner-labs/payload-security`](packages/payload-security)     | Tope de lecturas anónimas, rate limit y rutas ocultas tras el login     |
-| [`@be-partner-labs/payload-audit`](packages/payload-audit)           | Auditoría de accesos y endpoints de la config, en el CI del sitio       |
-| [`@be-partner-labs/payload-site-texts`](packages/payload-site-texts) | Textos fijos del sitio editables desde `/admin`, con validación y caché |
-| [`@be-partner-labs/payload-consent`](packages/payload-consent)       | Consentimiento de cookies con log de prueba y lectura en el servidor    |
-| [`@be-partner-labs/payload-proposals`](packages/payload-proposals)   | Propuestas de diseño en producción, solo con sesión del admin           |
-| [`@be-partner-labs/payload-hello`](packages/payload-hello)           | Plugin mínimo de prueba del pipeline de publicación                     |
+| Paquete                                                              | Qué hace                                                                 |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`@be-partner-labs/payload-redirects`](packages/payload-redirects)   | Redirects 301/302 con rutas normalizadas y tabla para el proxy           |
+| [`@be-partner-labs/payload-seo`](packages/payload-seo)               | JSON-LD, metadata de Next y plugin SEO oficial con defaults              |
+| [`@be-partner-labs/payload-security`](packages/payload-security)     | Tope de lecturas anónimas, rate limit y rutas ocultas tras el login      |
+| [`@be-partner-labs/payload-audit`](packages/payload-audit)           | Auditoría de accesos y endpoints de la config, en el CI del sitio        |
+| [`@be-partner-labs/payload-site-texts`](packages/payload-site-texts) | Textos fijos del sitio editables desde `/admin`, con validación y caché  |
+| [`@be-partner-labs/payload-consent`](packages/payload-consent)       | Consentimiento de cookies con log de prueba y lectura en el servidor     |
+| [`@be-partner-labs/payload-proposals`](packages/payload-proposals)   | Propuestas de diseño en producción, solo con sesión del admin            |
+| [`@be-partner-labs/payload-analytics`](packages/payload-analytics)   | Tags de medición (GA4, Meta Pixel) y eventos web, tras el consentimiento |
+| [`@be-partner-labs/payload-hello`](packages/payload-hello)           | Plugin mínimo de prueba del pipeline de publicación                      |
 
 Cada paquete tiene un `README.md` (uso) y un `REQUIREMENTS.md` (qué tiene que tener el sitio que lo instala).
 

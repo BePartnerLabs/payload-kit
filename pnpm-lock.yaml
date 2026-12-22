@@ -24,6 +24,12 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(happy-dom@20.14.6)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/payload-analytics:
+    devDependencies:
+      happy-dom:
+        specifier: 20.14.6
+        version: 20.14.6
+
   packages/payload-audit:
     devDependencies:
       payload:
