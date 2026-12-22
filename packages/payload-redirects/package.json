@@ -38,12 +38,13 @@
   },
   "peerDependencies": {
     "@payloadcms/plugin-redirects": "^3.94.0",
-    "payload": "^3.94.0",
-    "next": ">=16.4.0 <17"
+    "next": ">=16.4.0 <17",
+    "payload": "^3.94.0"
   },
   "devDependencies": {
-    "@payloadcms/plugin-redirects": "3.94.0",
-    "payload": "3.94.0",
-    "next": "16.4.6"
+    "@payloadcms/plugin-redirects": "3.97.0",
+    "graphql": "16.15.0",
+    "next": "16.5.3",
+    "payload": "3.97.0"
   }
 }

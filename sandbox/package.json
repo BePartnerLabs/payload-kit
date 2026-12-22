@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/client-s3": "3.1194.0",
     "@be-partner-labs/payload-analytics": "workspace:*",
     "@be-partner-labs/payload-audit": "workspace:*",
     "@be-partner-labs/payload-consent": "workspace:*",
@@ -20,20 +20,20 @@
     "@be-partner-labs/payload-security": "workspace:*",
     "@be-partner-labs/payload-seo": "workspace:*",
     "@be-partner-labs/payload-site-texts": "workspace:*",
-    "@payloadcms/db-sqlite": "3.94.0",
-    "@payloadcms/next": "3.94.0",
-    "@payloadcms/plugin-redirects": "3.94.0",
-    "@payloadcms/plugin-seo": "3.94.0",
-    "@payloadcms/richtext-lexical": "3.94.0",
-    "@payloadcms/ui": "3.94.0",
+    "@payloadcms/db-sqlite": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/plugin-redirects": "3.97.0",
+    "@payloadcms/plugin-seo": "3.97.0",
+    "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
     "graphql": "^16.14.2",
-    "next": "16.4.6",
-    "payload": "3.94.0",
+    "next": "16.5.3",
+    "payload": "3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0"
   }
 }

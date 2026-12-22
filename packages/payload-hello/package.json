@@ -36,6 +36,7 @@
     "payload": "^3.94.0"
   },
   "devDependencies": {
-    "payload": "3.94.0"
+    "graphql": "16.15.0",
+    "payload": "3.97.0"
   }
 }

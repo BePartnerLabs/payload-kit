@@ -37,9 +37,9 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "payload": "^3.94.0",
     "@aws-sdk/client-s3": "^3.0.0",
-    "@aws-sdk/s3-request-presigner": "^3.0.0"
+    "@aws-sdk/s3-request-presigner": "^3.0.0",
+    "payload": "^3.94.0"
   },
   "peerDependenciesMeta": {
     "payload": {
@@ -53,8 +53,9 @@
     }
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "3.1189.0",
-    "@aws-sdk/s3-request-presigner": "3.1189.0",
-    "payload": "3.94.0"
+    "@aws-sdk/client-s3": "3.1194.0",
+    "@aws-sdk/s3-request-presigner": "3.1194.0",
+    "graphql": "16.15.0",
+    "payload": "3.97.0"
   }
 }

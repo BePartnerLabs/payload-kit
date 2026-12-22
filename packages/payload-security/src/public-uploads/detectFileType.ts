@@ -1,9 +1,5 @@
 export type DetectedType =
-  | 'application/pdf'
-  | 'image/heic'
-  | 'image/jpeg'
-  | 'image/png'
-  | 'image/webp'
+  'application/pdf' | 'image/heic' | 'image/jpeg' | 'image/png' | 'image/webp'
 
 /** Images a public form usually accepts. */
 export const IMAGE_TYPES: DetectedType[] = ['image/jpeg', 'image/png', 'image/webp', 'image/heic']

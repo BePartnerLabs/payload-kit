@@ -38,9 +38,7 @@ export const mergeMessages = <T extends MessageTree>(base: T, overrides: SiteTex
 }
 
 export type SiteTextProblem =
-  | { type: 'braces' }
-  | { type: 'variables'; expected: string[] }
-  | { type: 'length'; max: number }
+  { type: 'braces' } | { type: 'variables'; expected: string[] } | { type: 'length'; max: number }
 
 /**
  * Why `value` can't replace `original`, or `null` if it can: braces must close,

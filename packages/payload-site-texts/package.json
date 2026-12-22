@@ -42,17 +42,18 @@
   },
   "peerDependencies": {
     "@payloadcms/ui": "^3.94.0",
-    "payload": "^3.94.0",
     "next": ">=16.4.0 <17",
+    "payload": "^3.94.0",
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@payloadcms/ui": "3.94.0",
-    "@types/react": "19.3.0",
+    "@payloadcms/ui": "3.97.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "happy-dom": "20.14.6",
-    "next": "16.4.6",
-    "payload": "3.94.0",
+    "graphql": "16.15.0",
+    "happy-dom": "21.0.4",
+    "next": "16.5.3",
+    "payload": "3.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
