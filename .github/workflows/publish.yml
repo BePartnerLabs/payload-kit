@@ -28,6 +28,20 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
+      # The release tag must be the packages' shared version (changesets "fixed").
+      # Publishing a release before merging the version PR, or with a hand-made tag,
+      # fails here instead of uploading under the wrong name. A manual re-run
+      # (workflow_dispatch) has no tag and skips this.
+      - name: Release tag matches the kit version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(node scripts/kit-version.mjs)
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Release tag $TAG doesn't match the packages' version v$VERSION. Merge the version PR (pnpm version-packages) first, or fix the tag."
+            exit 1
+          fi
       # Build first: the sandbox typechecks against the packages' dist.
       - run: pnpm lint && pnpm build && pnpm typecheck && pnpm test
       # npm (not pnpm) publishes: trusted publishing needs npm >= 11.5.1.

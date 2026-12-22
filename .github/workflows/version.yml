@@ -1,0 +1,12 @@
+name: version
+# Opens or updates the version PR ("chore: version packages") from pending changesets.
+# Merge it to ship: package versions move and release-draft names the draft after them.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  version:
+    uses: BePartnerLabs/centralized-workflows/.github/workflows/changesets-version.yml@v1
