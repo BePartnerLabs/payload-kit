@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-proposals",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Propuestas de diseño en producción: un rediseño visible solo con sesión del admin y un link, sin tocar la página publicada.",
   "type": "module",
   "license": "MIT",
