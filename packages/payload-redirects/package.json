@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-redirects",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Redirects para Payload: rutas normalizadas, 301/302, y una tabla de redirects lista para el proxy.",
   "type": "module",
   "license": "MIT",

@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-security
 
+## 0.8.0
+
+### Patch Changes
+
+- a6fbf77: `createSignedUrlEndpoint` returns a collection endpoint type (`Omit<Endpoint, 'root'>`), so it fits a collection's `endpoints` on Payload 3.97, which no longer accepts a root endpoint there.
+
 ## 0.7.0
 
 No changes in this release.
