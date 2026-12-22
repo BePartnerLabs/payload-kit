@@ -22,7 +22,7 @@ export const createSignedUrlEndpoint = ({
   keyField,
   signedUrl,
   path = '/:id/file-url',
-}: SignedUrlEndpointOptions): Endpoint => ({
+}: SignedUrlEndpointOptions): Omit<Endpoint, 'root'> => ({
   path,
   method: 'get',
   handler: async (req) => {
