@@ -1,0 +1,13 @@
+# Requisitos — @be-partner-labs/payload-analytics
+
+Verificado: 2026-12-22
+
+- `/browser` no tiene peers: corre en el navegador de cualquier sitio.
+- Un banner de consentimiento (por ejemplo `@be-partner-labs/payload-consent`) que decida cuándo cargar cada tag.
+
+## Qué preguntarle al cliente
+
+- El ID de medición de GA4 (`G-…`): Google Analytics → Administrar → Flujos de datos → su sitio web. Pedir acceso de Analista para revisar los eventos.
+- El ID del pixel de Meta (solo números): Administrador de eventos de Meta. Pedir acceso de Publicidad.
+- Qué acciones del sitio cuentan como lead o contacto (formularios, WhatsApp, teléfono).
+- Si hay páginas con datos privados en la URL además de `token`, `email` y `accessToken`.
