@@ -10,8 +10,8 @@ Tags de medición, Google Analytics 4 y Meta Pixel, y los eventos web generales,
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | `@be-partner-labs/payload-analytics` | `analyticsPlugin`, `analyticsFields`, `getAnalyticsIds`, `cleanIds`. Los IDs en el admin, validados, y su lectura en el servidor. |
 | `/browser`                           | Carga de los tags, `stopTags`, URLs privadas, `track` y los eventos. Sin Payload ni React: sirve también en un sitio Astro.       |
-
-El componente de React condicionado a `payload-consent` llega en el próximo PR.
+| `/react`                             | `SiteTags`: carga cada tag con su consentimiento y lo para si se revoca.                                                          |
+| `/consent`                           | `ConsentSiteTags`: `SiteTags` con el consentimiento de `@be-partner-labs/payload-consent`.                                        |
 
 ```sh
 pnpm add @be-partner-labs/payload-analytics
@@ -64,7 +64,40 @@ export const getIds = unstable_cache(
 // en payload.config.ts: analyticsPlugin({ afterChange: [() => revalidateTag('analytics-ids', { expire: 0 })] })
 ```
 
-## Uso en el navegador
+## En el layout (React)
+
+Con `payload-consent`, dentro de su `ConsentProvider`:
+
+```tsx
+// app/(frontend)/layout.tsx (server component)
+import { ConsentSiteTags } from '@be-partner-labs/payload-analytics/consent'
+import { getIds } from '@/analytics' // getAnalyticsIds cacheado, ver arriba
+
+export default async function Layout({ children }) {
+  const ids = await getIds()
+  return (
+    <ConsentProvider consent={consent} initial={await getConsent(consent)}>
+      {children}
+      <ConsentSiteTags {...ids} />
+    </ConsentProvider>
+  )
+}
+```
+
+GA4 se carga con la categoría `analytics` y el pixel con `marketing`. Si las categorías del sitio se llaman distinto: `categories={{ analytics: 'stats', marketing: 'ads' }}`.
+
+Con otro banner, `SiteTags` (`/react`) recibe el consentimiento como booleanos: `<SiteTags ga4={…} metaPixel={…} analytics={…} marketing={…} />`.
+
+Los dos hacen lo mismo:
+
+- no cargan nada antes del consentimiento;
+- nunca cargan en una URL privada (`privateParams` cambia la lista);
+- si se revoca, paran el tag;
+- si se vuelve a aceptar, lo prenden de nuevo sin cargarlo dos veces.
+
+Las páginas privadas tienen que llegar con una carga completa, como un link de un email o la vuelta de un pago. Si un tag ya cargado navega del lado del cliente hacia una de ellas, igual manda esa URL.
+
+## Uso en el navegador, sin React
 
 ```ts
 import {

@@ -23,6 +23,14 @@
     "./browser": {
       "types": "./dist/browser/index.d.ts",
       "import": "./dist/browser/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./consent": {
+      "types": "./dist/consent/index.d.ts",
+      "import": "./dist/consent/index.js"
     }
   },
   "files": [
@@ -37,11 +45,29 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@be-partner-labs/payload-consent": "0.6.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "graphql": "16.15.0",
     "happy-dom": "21.0.4",
-    "payload": "3.97.0"
+    "payload": "3.97.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "peerDependencies": {
-    "payload": "^3.94.0"
+    "@be-partner-labs/payload-consent": ">=0.6.0",
+    "payload": "^3.94.0",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@be-partner-labs/payload-consent": {
+      "optional": true
+    },
+    "payload": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   }
 }
