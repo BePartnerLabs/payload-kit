@@ -56,7 +56,12 @@ jobs:
           for dir in packages/*/; do
             name=$(node -p "require('./${dir}package.json').name")
             version=$(node -p "require('./${dir}package.json').version")
-            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+            if ! npm view "${name}" name >/dev/null 2>&1; then
+              # npm doesn't let a package that isn't there yet use trusted publishing:
+              # its first version goes by hand (README, "Paquete nuevo").
+              echo "::warning::skip ${name}@${version}: not on npm yet, its first version is published by hand"
+              echo "- ${name}@${version}: not on npm yet (first version by hand)" >> "$GITHUB_STEP_SUMMARY"
+            elif npm view "${name}@${version}" version >/dev/null 2>&1; then
               echo "skip ${name}@${version}: already published"
               echo "- ${name}@${version}: already published" >> "$GITHUB_STEP_SUMMARY"
             elif (cd "$dir" && npm publish); then
