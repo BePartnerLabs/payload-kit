@@ -10,6 +10,7 @@ import { siteTextsPlugin } from '@be-partner-labs/payload-site-texts'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
+import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
@@ -25,7 +26,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? '',
   admin: { user: Users.slug, importMap: { baseDir: dirname } },
-  collections: [Users, Pages, Submissions],
+  collections: [Users, Pages, Submissions, Media],
   editor: lexicalEditor(),
   db: sqliteAdapter({
     client: { url: process.env.DATABASE_URL ?? `file:${path.resolve(dirname, '../sandbox.db')}` },
