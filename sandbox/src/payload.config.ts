@@ -9,6 +9,7 @@ import { anonymousReadCap } from '@be-partner-labs/payload-security'
 import { seoPlugin } from '@be-partner-labs/payload-seo/plugin'
 import { siteTextsPlugin } from '@be-partner-labs/payload-site-texts'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import { Media } from './collections/Media'
@@ -43,5 +44,21 @@ export default buildConfig({
     consentPlugin({ consent, rateLimit: consentRateLimit }),
     analyticsPlugin(),
     imagesPlugin({ collections: [Media.slug], images }),
+    // payload-forms validates submissions against these forms (its plugin wraps this one later).
+    formBuilderPlugin({
+      fields: { payment: false },
+      // As a real site should: no public create (that's what payload-audit flags);
+      // submissions go through payload-forms' endpoint (next PR).
+      // Forms carry the notification e-mails: the page reads what it needs on the server.
+      formOverrides: { access: { read: ({ req }) => Boolean(req.user) } },
+      formSubmissionOverrides: {
+        access: {
+          create: () => false,
+          read: ({ req }) => Boolean(req.user),
+          update: ({ req }) => Boolean(req.user),
+          delete: ({ req }) => Boolean(req.user),
+        },
+      },
+    }),
   ],
 })
