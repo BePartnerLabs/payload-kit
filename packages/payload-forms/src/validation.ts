@@ -43,6 +43,16 @@ export interface SubmissionEntry {
   value: unknown
 }
 
+/**
+ * A checkbox as browsers and JSON send it: `true`, or `"on"` (a native
+ * checkbox in FormData) or `"true"`. Anything else is unchecked. Validation
+ * and storage both read it through here, so a box that passed `required` is
+ * never stored as unchecked.
+ */
+export function isChecked(value: unknown): boolean {
+  return value === true || value === 'on' || value === 'true'
+}
+
 const isEmpty = (value: unknown) =>
   value === undefined || value === null || value === '' || value === false
 
@@ -55,6 +65,7 @@ export function validateValue(
   value: unknown,
   limits: ValidationLimits = {},
 ): ValidationCode | null {
+  if (field.blockType === 'checkbox') return field.required && !isChecked(value) ? 'required' : null
   if (field.required && isEmpty(value)) return 'required'
   if (isEmpty(value)) return null
   const text = typeof value === 'string' ? value : String(value)

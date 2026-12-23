@@ -1,4 +1,5 @@
 import {
+  createSubmitRoute,
   getPublicForm,
   normalizeSubmission,
   validateSubmission,
@@ -103,8 +104,37 @@ describe('payload-forms against a real Form Builder', () => {
     ])
     expect(stored.consentGiven).toBe(true)
     expect(stored.consentAt).toBeTruthy()
-    // afterSubmit ran; the one that threw (a CRM down) didn't undo the submission.
-    expect(submitted.at(-1)).toEqual({ id: res.body.id, form: formId })
+    // afterSubmit ran after the commit (a CRM sync can't undo the lead), and the
+    // one that threw (a CRM down) didn't undo the submission.
+    expect(submitted.at(-1)).toEqual({ id: res.body.id, form: formId, openTransaction: false })
+  })
+
+  it('as a Next route, with a native checkbox ("on") stored as consent given', async () => {
+    const POST = createSubmitRoute({ payload: async () => payload })
+    const response = await POST(
+      new Request('https://www.example.com/forms/submit', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          form: formId,
+          ...human,
+          submissionData: [
+            { field: 'name', value: 'Ana' },
+            { field: 'email', value: 'ana@example.cl' },
+            { field: 'consent', value: 'on' },
+          ],
+        }),
+      }),
+    )
+    expect(response.status).toBe(201)
+    const { id } = (await response.json()) as { id: number }
+    const stored = await payload.findByID({ collection: 'form-submissions', id })
+    expect(stored.consentGiven).toBe(true)
+    await expect(
+      createSubmitRoute({ payload, collection: 'nope' })(
+        new Request('https://x.test', { method: 'POST' }),
+      ),
+    ).rejects.toThrow(/no POST \/submit/)
   })
 
   it('refuses invalid data, unknown fields and a missing consent', async () => {
@@ -115,6 +145,7 @@ describe('payload-forms against a real Form Builder', () => {
         { field: 'name', value: 'Ana' },
         { field: 'email', value: 'ana@' },
         { field: 'isAdmin', value: 'true' },
+        { field: 'consent', value: 'off' },
       ],
     })
     expect(res.status).toBe(400)

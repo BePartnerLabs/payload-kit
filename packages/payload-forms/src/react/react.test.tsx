@@ -87,6 +87,33 @@ describe('useFormSubmission', () => {
     expect(sent(fetchMock).honeypot).toBe('http://spam')
   })
 
+  it('leaves the honeypot and the Turnstile input out of the fields (FormData has both)', async () => {
+    const fetchMock = reply(201, { ok: true })
+    act(() => root.render(<Form form={3} fetch={fetchMock} />))
+    await act(async () => {
+      await hook.submit({ email: 'x@y.cl', [HONEYPOT_NAME]: '', 'cf-turnstile-response': 'tok' })
+    })
+    expect(sent(fetchMock).submissionData).toEqual([{ field: 'email', value: 'x@y.cl' }])
+  })
+
+  it('reset() keeps when the form was shown: a quick retry is not taken for a script', async () => {
+    const fetchMock = reply(500, { error: 'notStored' })
+    act(() => root.render(<Form form={3} fetch={fetchMock} />))
+    await act(async () => {
+      await hook.submit({})
+    })
+    const first = sent(fetchMock).renderedAt
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    act(() => hook.reset())
+    await act(async () => {
+      await hook.submit({})
+    })
+    const second = JSON.parse(
+      (fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body as string,
+    )
+    expect(second.renderedAt).toBe(first)
+  })
+
   it('gives back the issues per field as codes', async () => {
     const fetchMock = reply(400, { error: 'invalid', issues: [{ field: 'email', code: 'email' }] })
     act(() => root.render(<Form form={3} fetch={fetchMock} />))

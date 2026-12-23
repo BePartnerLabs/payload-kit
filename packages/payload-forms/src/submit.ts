@@ -4,6 +4,7 @@ import { type LeadOriginOptions, leadOrigin } from './leadOrigin.js'
 import { normalizeSubmission } from './normalize.js'
 import {
   type FieldSpec,
+  isChecked,
   type SubmissionEntry,
   type ValidationLimits,
   validateSubmission,
@@ -162,11 +163,12 @@ export function createSubmitHandler(options: SubmitOptions) {
             value: typeof entry.value === 'string' ? entry.value : String(entry.value),
           })),
           ...(requiresConsent
-            ? { consentGiven: consent?.value === true, consentAt: new Date().toISOString() }
+            ? { consentGiven: isChecked(consent?.value), consentAt: new Date().toISOString() }
             : {}),
         } as never,
         overrideAccess: true,
-        req,
+        // Its own request, so its own transaction, committed before create
+        // returns: afterSubmit (a CRM sync) never runs inside it and can't undo the lead.
       })) as SubmittedEvent['submission']
     } catch (err) {
       payload.logger.error({ err }, '[payload-forms] could not store a submission')
@@ -184,5 +186,57 @@ export function createSubmitHandler(options: SubmitOptions) {
       }
     }
     return json({ ok: true, id: submission.id }, 201)
+  }
+}
+
+export interface SubmitRouteOptions {
+  /** The Payload instance, or how to get it (`() => getPayload({ config })`). */
+  payload: Payload | (() => Promise<Payload>)
+  /** Slug of the submissions collection. Default: `form-submissions`. */
+  collection?: string
+  /** Path of the endpoint, as in `secureFormBuilder`. Default: `/submit`. */
+  path?: string
+}
+
+type Endpoint = {
+  path: string
+  method: string
+  handler: (req: PayloadRequest) => Promise<Response>
+}
+
+/**
+ * The same submit endpoint as a Next route handler, for a site that serves it
+ * outside `/api` (a firewall that closes `/api` during a release, say). It
+ * runs the endpoint `secureFormBuilder` registered, with its options: nothing
+ * is configured twice.
+ *
+ * ```ts
+ * // app/(frontend)/forms/submit/route.ts
+ * export const POST = createSubmitRoute({ payload: () => getPayload({ config }) })
+ * ```
+ */
+export function createSubmitRoute(options: SubmitRouteOptions) {
+  const slug = options.collection ?? 'form-submissions'
+  const path = options.path ?? '/submit'
+  return async (request: Request): Promise<Response> => {
+    const payload =
+      typeof options.payload === 'function' ? await options.payload() : options.payload
+    const endpoints = payload.collections[slug as 'form-submissions']?.config.endpoints
+    const endpoint = (Array.isArray(endpoints) ? (endpoints as Endpoint[]) : []).find(
+      (candidate) => candidate.path === path && candidate.method === 'post',
+    )
+    if (!endpoint) {
+      throw new Error(
+        `[payload-forms] no POST ${path} on "${slug}": is formBuilderPlugin(secureFormBuilder(...)) registered?`,
+      )
+    }
+    const req = {
+      payload,
+      user: null,
+      headers: request.headers,
+      url: request.url,
+      json: () => request.json(),
+    } as unknown as PayloadRequest
+    return endpoint.handler(req)
   }
 }

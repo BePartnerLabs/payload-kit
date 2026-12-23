@@ -56,15 +56,24 @@ export interface HoneypotProps {
   ref: RefObject<HTMLInputElement | null>
 }
 
+/**
+ * Inputs a form carries that aren't fields: the honeypot (its value goes in
+ * `honeypot`) and the one Turnstile's widget adds (the token goes in
+ * `turnstileToken`). `new FormData(form)` includes both; sent as fields, the
+ * server would refuse them as unknown.
+ */
+export const RESERVED_INPUTS: readonly string[] = [HONEYPOT_NAME, 'cf-turnstile-response']
+
 const toEntries = (
   values: Record<string, unknown> | readonly SubmissionEntry[],
 ): SubmissionEntry[] =>
-  Array.isArray(values)
+  (Array.isArray(values)
     ? [...(values as SubmissionEntry[])]
     : Object.entries(values).map(([field, value]) => ({
         field,
         value: Array.isArray(value) ? value.join(', ') : value,
       }))
+  ).filter((entry) => !RESERVED_INPUTS.includes(entry.field))
 
 /**
  * Sends a form to the payload-forms endpoint with what tells a person from a
@@ -133,11 +142,12 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
     [],
   )
 
+  // Back to idle, ready to retry. Keeps when the form was first shown: a retry
+  // within seconds would otherwise look like a script and be dropped silently.
   const reset = useCallback(() => {
     setStatus('idle')
     setError(undefined)
     setIssues([])
-    renderedAt.current = Date.now()
   }, [])
 
   const honeypotProps: HoneypotProps = {

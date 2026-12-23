@@ -1,4 +1,4 @@
-import type { FieldSpec, SubmissionEntry } from './validation.js'
+import { type FieldSpec, isChecked, type SubmissionEntry } from './validation.js'
 
 /** Only `+` and digits: what a CRM's phone column accepts. */
 export function normalizePhone(value: string): string {
@@ -18,7 +18,8 @@ export function normalizeWebsite(value: string): string {
 /**
  * The values as they should be stored: trimmed text, phones and websites
  * normalized, and `''` instead of null (an untouched radio group sends null,
- * and a NOT NULL column would refuse the whole submission over it).
+ * and a NOT NULL column would refuse the whole submission over it). Checkboxes
+ * become booleans, the way `isChecked` reads them.
  */
 export function normalizeSubmission(
   fields: readonly FieldSpec[],
@@ -26,9 +27,10 @@ export function normalizeSubmission(
 ): SubmissionEntry[] {
   const byName = new Map(fields.filter((f) => f.name).map((f) => [f.name as string, f]))
   return data.map((entry) => {
+    const spec = byName.get(entry.field)
+    if (spec?.blockType === 'checkbox') return { field: entry.field, value: isChecked(entry.value) }
     const value = entry.value ?? ''
     if (typeof value !== 'string') return { field: entry.field, value }
-    const spec = byName.get(entry.field)
     if (spec?.blockType === 'text' && spec.valueType === 'phone') {
       return { field: entry.field, value: normalizePhone(value) }
     }

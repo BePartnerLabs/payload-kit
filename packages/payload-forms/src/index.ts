@@ -17,13 +17,16 @@ export {
   CONSENT_FIELD,
   clientIp,
   createSubmitHandler,
+  createSubmitRoute,
   type SubmitOptions,
+  type SubmitRouteOptions,
   type SubmittedEvent,
 } from './submit.js'
 export {
   DATE_PATTERN,
   EMAIL_PATTERN,
   type FieldSpec,
+  isChecked,
   PHONE_PATTERN,
   type SubmissionEntry,
   URL_PATTERN,

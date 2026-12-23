@@ -42,6 +42,21 @@ plugins: [
 - **En el admin, por campo:** tipo de valor en los de texto (texto, teléfono, web), texto de ejemplo y autocompletar del navegador elegido de una lista (un token mal escrito falla en silencio). Etiquetas en inglés y español (`labels`).
 - Agregarlo necesita una migración: columnas nuevas en `forms`, en sus bloques y en `form-submissions`.
 
+### Fuera de `/api`: una route de Next
+
+Si el sitio necesita el endpoint en otra ruta (por ejemplo, porque su firewall cierra `/api` durante un release con migración), `createSubmitRoute` corre el mismo endpoint que registró `secureFormBuilder`, con sus opciones:
+
+```ts
+// app/(frontend)/forms/submit/route.ts
+import { createSubmitRoute } from '@be-partner-labs/payload-forms'
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+export const POST = createSubmitRoute({ payload: () => getPayload({ config }) })
+```
+
+En el navegador: `useFormSubmission({ form, endpoint: '/forms/submit' })`.
+
 ### El endpoint
 
 ```json
@@ -52,7 +67,7 @@ POST /api/form-submissions/submit
 
 En orden: rate limit (429) → honeypot y tiempo (201 sin guardar nada) → Turnstile si hay secret (403) → el formulario (400 `unknownForm`) → validación contra sus campos (400 con `issues`) → normalización y origen del lead → el envío (con el access saltado: la colección rechaza creates públicos) → `afterSubmit`. Responde `{ ok: true, id }`, nunca el documento.
 
-Un `afterSubmit` que falla (un CRM caído) queda en el log y no deshace el envío. Los correos del form-builder siguen saliendo como siempre.
+`afterSubmit` corre con el envío ya guardado: el create usa su propio request y su propia transacción, con commit antes de seguir. Por eso los hooks de `form-submissions` del sitio no reciben el request del visitante (headers, IP); lo que necesiten de él va en `afterSubmit`, que sí recibe `req`. Si uno falla, por ejemplo porque el CRM está caído, queda en el log y no deshace el envío. Los correos del form-builder siguen saliendo como siempre.
 
 | Opción            | Por defecto      | Qué                                                                  |
 | ----------------- | ---------------- | -------------------------------------------------------------------- |
@@ -106,6 +121,9 @@ export function ContactForm({ form, siteKey }: { form: PublicForm; siteKey?: str
 - **`honeypotProps`** va en un `<input>` dentro del `<form>`: queda fuera de la pantalla, sin foco con Tab, oculto a lectores de pantalla y sin autocompletar. Una persona no lo llena; un bot sí.
 - **Códigos de `error`:** `invalid` (mira `issues`), `rateLimited`, `botCheckFailed`, `unknownForm`, `invalidBody`, `notStored`, `network`. Los textos los pone el sitio.
 - **`useTurnstile(siteKey, { active })`** es opcional. Carga el script de Cloudflare una vez por página y dibuja el widget solo cuando `active` (por ejemplo, al enfocar el formulario): una página con varios formularios no carga un desafío por cada uno. El token sirve una vez: `useFormSubmission` lo resetea después de cada intento. Si el script no carga, el formulario igual se envía y el servidor decide.
+- `submit` deja fuera los inputs que no son campos: el campo trampa y el que agrega el widget de Turnstile (`RESERVED_INPUTS`). Así `new FormData(form)` funciona tal cual.
+- `reset()` vuelve a `idle` para reintentar y conserva la hora en que se mostró el formulario: un reintento rápido no se confunde con un script.
+- Un checkbox cuenta como marcado si llega `true`, `"on"` (el checkbox nativo) o `"true"` (`isChecked`). La validación y el guardado lo leen igual, también el consentimiento.
 - `validateSubmission` y `validateValue` también salen de `/react`, para validar antes de enviar con las mismas reglas del servidor (sirven con `react-hook-form`).
 
 ## Validación

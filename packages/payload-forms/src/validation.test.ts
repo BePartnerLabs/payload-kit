@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { type FieldSpec, normalizeSubmission, validateSubmission, validateValue } from './index.js'
+import {
+  type FieldSpec,
+  isChecked,
+  normalizeSubmission,
+  validateSubmission,
+  validateValue,
+} from './index.js'
 
 const form: FieldSpec[] = [
   { blockType: 'text', name: 'name', required: true },
@@ -90,5 +96,22 @@ describe('normalizeSubmission', () => {
       { field: 'when', value: '' },
       { field: 'terms', value: true },
     ])
+  })
+})
+
+describe('checkboxes', () => {
+  const consent = { blockType: 'checkbox', name: 'consent', required: true }
+  it('reads true, "on" (a native checkbox) and "true" as checked, and stores them the same way', () => {
+    for (const value of [true, 'on', 'true']) {
+      expect(validateValue(consent, value)).toBeNull()
+      expect(normalizeSubmission([consent], [{ field: 'consent', value }])).toEqual([
+        { field: 'consent', value: true },
+      ])
+    }
+    for (const value of [false, 'off', 'false', '', 'yes', undefined]) {
+      expect(validateValue(consent, value)).toBe('required')
+      expect(isChecked(value)).toBe(false)
+    }
+    expect(validateValue({ ...consent, required: false }, 'off')).toBeNull()
   })
 })
