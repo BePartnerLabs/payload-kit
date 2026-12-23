@@ -1,0 +1,40 @@
+{
+  "name": "@be-partner-labs/payload-images",
+  "version": "0.8.0",
+  "description": "Imágenes con Cloudflare Image Transformations: URLs de recorte, calidad y formato, el punto focal de Payload como gravity, presets con nombre y un loader para next/image.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-images"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-images#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "import": "./dist/next/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "sideEffects": false
+}

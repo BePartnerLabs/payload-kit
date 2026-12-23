@@ -15,6 +15,7 @@ Se publican en npm, todos con la misma versión (changesets). Licencia MIT.
 | [`@be-partner-labs/payload-consent`](packages/payload-consent)       | Consentimiento de cookies con log de prueba y lectura en el servidor     |
 | [`@be-partner-labs/payload-proposals`](packages/payload-proposals)   | Propuestas de diseño en producción, solo con sesión del admin            |
 | [`@be-partner-labs/payload-analytics`](packages/payload-analytics)   | Tags de medición (GA4, Meta Pixel) y eventos web, tras el consentimiento |
+| [`@be-partner-labs/payload-images`](packages/payload-images)         | Recortes, calidad y formato con Cloudflare Image Transformations         |
 | [`@be-partner-labs/payload-hello`](packages/payload-hello)           | Plugin mínimo de prueba del pipeline de publicación                      |
 
 Cada paquete tiene un `README.md` (uso) y un `REQUIREMENTS.md` (qué tiene que tener el sitio que lo instala).

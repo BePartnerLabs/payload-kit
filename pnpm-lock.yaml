@@ -96,6 +96,8 @@ importers:
         specifier: 3.97.0
         version: 3.97.0(graphql@16.15.0)(typescript@7.1.2)
 
+  packages/payload-images: {}
+
   packages/payload-proposals:
     devDependencies:
       '@types/react':
@@ -215,6 +217,9 @@ importers:
       '@be-partner-labs/payload-hello':
         specifier: workspace:*
         version: link:../packages/payload-hello
+      '@be-partner-labs/payload-images':
+        specifier: workspace:*
+        version: link:../packages/payload-images
       '@be-partner-labs/payload-proposals':
         specifier: workspace:*
         version: link:../packages/payload-proposals
