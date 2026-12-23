@@ -1,4 +1,10 @@
-import type { ImageSource, Images, PresetOrOptions, Presets } from '../images.js'
+import {
+  type ImageSource,
+  type Images,
+  type PresetOrOptions,
+  type Presets,
+  snapWidth,
+} from '../images.js'
 import { cloudflareImageUrl, type Quality, type TransformOptions } from '../url.js'
 
 /** What `next/image` passes to a loader (same shape as its `ImageLoaderProps`). */
@@ -21,6 +27,12 @@ export interface CloudflareLoaderOptions {
   dev?: boolean
   /** `onerror=redirect` to the original if the transformation fails. Default: true. */
   fallbackToOriginal?: boolean
+  /**
+   * Each width next/image asks for is rounded up to the nearest of these, so an
+   * image costs at most this many unique transformations instead of one per
+   * width of Next's srcset (16 by default). Default: 320, 640, 960, 1280, 1920.
+   */
+  widths?: readonly number[]
 }
 
 /**
@@ -37,7 +49,11 @@ export function createCloudflareLoader(options: CloudflareLoaderOptions) {
     if (options.dev) return `${src}${src.includes('?') ? '&' : '?'}width=${width}`
     return cloudflareImageUrl(
       src,
-      { width, quality: quality ?? options.quality, format: 'auto' },
+      {
+        width: snapWidth(width, options.widths),
+        quality: quality ?? options.quality,
+        format: 'auto',
+      },
       { baseUrl: options.baseUrl, fallbackToOriginal: options.fallbackToOriginal },
     )
   }
@@ -60,7 +76,7 @@ export function loaderFor<P extends Presets>(
   overrides?: TransformOptions,
 ) {
   return function presetLoader({ src, width, quality }: LoaderProps): string {
-    const options = { ...images.atWidth(preset, width), ...overrides }
+    const options = { ...images.atWidth(preset, images.snap(width)), ...overrides }
     if (quality !== undefined && overrides?.quality === undefined) options.quality = quality
     // An unpopulated relation (an id, null) still has the src next/image was given.
     const from =

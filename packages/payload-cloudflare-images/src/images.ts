@@ -22,6 +22,16 @@ export function definePresets<const P extends Presets>(presets: P): P {
 
 export const DEFAULT_WIDTHS = [320, 640, 960, 1280, 1920] as const
 
+/**
+ * The smallest width of the list that covers `width` (the largest when none does).
+ * next/image asks for 16 widths by default; snapped to a short list, an image
+ * costs at most that many unique transformations instead of one per width.
+ */
+export function snapWidth(width: number, widths: readonly number[] = DEFAULT_WIDTHS): number {
+  const sorted = [...widths].sort((a, b) => a - b)
+  return sorted.find((candidate) => candidate >= width) ?? sorted.at(-1) ?? width
+}
+
 export interface ImagesConfig<P extends Presets> extends UrlConfig {
   presets?: P
   /** Applied under every preset. Default: `{ format: 'auto' }`. */
@@ -78,6 +88,8 @@ export interface Images<P extends Presets> {
     preset: PresetOrOptions<P>,
     overrides?: TransformOptions,
   ): ImageAttributes | undefined
+  /** `width` rounded up to the nearest of `widths` (the largest when none covers it). */
+  snap(width: number): number
   /** The options of a preset at another width, with the height scaled to keep the ratio. */
   atWidth(preset: PresetOrOptions<P>, width: number): TransformOptions
   presets: P
@@ -149,6 +161,7 @@ export function createImages<const P extends Presets = Record<never, TransformOp
     presets,
     url,
     srcSet,
+    snap: (width) => snapWidth(width, widths),
     atWidth: (preset, width) => scaleToWidth(resolve(preset), width),
     attributes(source, preset, overrides) {
       const src = url(source, preset, overrides)
