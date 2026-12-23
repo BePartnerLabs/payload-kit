@@ -1,0 +1,36 @@
+{
+  "name": "@be-partner-labs/payload-forms",
+  "version": "0.10.1",
+  "description": "Formularios del Form Builder de Payload a prueba de bots y scripts: validación compartida entre navegador y servidor, antibots (honeypot, tiempo, Turnstile) y el origen del lead.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-forms"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-forms#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "sideEffects": false
+}
