@@ -18,6 +18,7 @@ import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
 import { consent } from './consent'
 import { consentRateLimit } from './consentRateLimit'
+import { forms } from './forms'
 import { images } from './images'
 import { paths } from './paths'
 import { siteTexts, siteTextsTabs } from './siteTexts'
@@ -44,21 +45,7 @@ export default buildConfig({
     consentPlugin({ consent, rateLimit: consentRateLimit }),
     analyticsPlugin(),
     imagesPlugin({ collections: [Media.slug], images }),
-    // payload-forms validates submissions against these forms (its plugin wraps this one later).
-    formBuilderPlugin({
-      fields: { payment: false },
-      // As a real site should: no public create (that's what payload-audit flags);
-      // submissions go through payload-forms' endpoint (next PR).
-      // Forms carry the notification e-mails: the page reads what it needs on the server.
-      formOverrides: { access: { read: ({ req }) => Boolean(req.user) } },
-      formSubmissionOverrides: {
-        access: {
-          create: () => false,
-          read: ({ req }) => Boolean(req.user),
-          update: ({ req }) => Boolean(req.user),
-          delete: ({ req }) => Boolean(req.user),
-        },
-      },
-    }),
+    // payload-forms: no public create, submissions through POST /api/form-submissions/submit.
+    formBuilderPlugin(forms),
   ],
 })

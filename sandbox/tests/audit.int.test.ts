@@ -9,6 +9,8 @@ const declared: AuditOptions = {
     redirects: { read: 'open' },
   },
   reviewedEndpoints: {
+    'form-submissions:POST /submit':
+      'payload-forms: public on purpose; rate limit, anti-bot, validation against the form',
     'submissions:GET /:id/file-url':
       'createSignedUrlEndpoint: 401 without a user, read access checked',
     'root:POST /plugin-seo/generate-title': 'plugin-seo authorizeGenerate: needs a user',

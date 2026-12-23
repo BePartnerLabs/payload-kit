@@ -307,6 +307,28 @@ export interface Form {
             label?: string | null;
             width?: number | null;
             required?: boolean | null;
+            /**
+             * Shown inside the empty field, e.g. "name@example.com". The label stays: screen readers read the label.
+             */
+            placeholder?: string | null;
+            /**
+             * What the browser may fill in. Leave it empty when unsure: a wrong one offers the wrong data.
+             */
+            autocomplete?:
+              | (
+                  | 'name'
+                  | 'given-name'
+                  | 'family-name'
+                  | 'email'
+                  | 'tel'
+                  | 'organization'
+                  | 'street-address'
+                  | 'address-level2'
+                  | 'address-level1'
+                  | 'postal-code'
+                  | 'country-name'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'email';
@@ -337,6 +359,28 @@ export interface Form {
             width?: number | null;
             defaultValue?: number | null;
             required?: boolean | null;
+            /**
+             * Shown inside the empty field, e.g. "name@example.com". The label stays: screen readers read the label.
+             */
+            placeholder?: string | null;
+            /**
+             * What the browser may fill in. Leave it empty when unsure: a wrong one offers the wrong data.
+             */
+            autocomplete?:
+              | (
+                  | 'name'
+                  | 'given-name'
+                  | 'family-name'
+                  | 'email'
+                  | 'tel'
+                  | 'organization'
+                  | 'street-address'
+                  | 'address-level2'
+                  | 'address-level1'
+                  | 'postal-code'
+                  | 'country-name'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'number';
@@ -374,6 +418,29 @@ export interface Form {
             width?: number | null;
             defaultValue?: string | null;
             required?: boolean | null;
+            valueType?: ('text' | 'phone' | 'website') | null;
+            /**
+             * Shown inside the empty field, e.g. "name@example.com". The label stays: screen readers read the label.
+             */
+            placeholder?: string | null;
+            /**
+             * What the browser may fill in. Leave it empty when unsure: a wrong one offers the wrong data.
+             */
+            autocomplete?:
+              | (
+                  | 'name'
+                  | 'given-name'
+                  | 'family-name'
+                  | 'email'
+                  | 'tel'
+                  | 'organization'
+                  | 'street-address'
+                  | 'address-level2'
+                  | 'address-level1'
+                  | 'postal-code'
+                  | 'country-name'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'text';
@@ -384,6 +451,28 @@ export interface Form {
             width?: number | null;
             defaultValue?: string | null;
             required?: boolean | null;
+            /**
+             * Shown inside the empty field, e.g. "name@example.com". The label stays: screen readers read the label.
+             */
+            placeholder?: string | null;
+            /**
+             * What the browser may fill in. Leave it empty when unsure: a wrong one offers the wrong data.
+             */
+            autocomplete?:
+              | (
+                  | 'name'
+                  | 'given-name'
+                  | 'family-name'
+                  | 'email'
+                  | 'tel'
+                  | 'organization'
+                  | 'street-address'
+                  | 'address-level2'
+                  | 'address-level1'
+                  | 'postal-code'
+                  | 'country-name'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'textarea';
@@ -436,6 +525,10 @@ export interface Form {
         id?: string | null;
       }[]
     | null;
+  /**
+   * The form shows a required consent checkbox and every submission stores whether and when it was given.
+   */
+  requiresConsent?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -453,6 +546,8 @@ export interface FormSubmission {
         id?: string | null;
       }[]
     | null;
+  consentGiven?: boolean | null;
+  consentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -695,6 +790,8 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               required?: T;
+              placeholder?: T;
+              autocomplete?: T;
               id?: T;
               blockName?: T;
             };
@@ -713,6 +810,8 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               defaultValue?: T;
               required?: T;
+              placeholder?: T;
+              autocomplete?: T;
               id?: T;
               blockName?: T;
             };
@@ -753,6 +852,9 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               defaultValue?: T;
               required?: T;
+              valueType?: T;
+              placeholder?: T;
+              autocomplete?: T;
               id?: T;
               blockName?: T;
             };
@@ -764,6 +866,8 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               defaultValue?: T;
               required?: T;
+              placeholder?: T;
+              autocomplete?: T;
               id?: T;
               blockName?: T;
             };
@@ -788,6 +892,7 @@ export interface FormsSelect<T extends boolean = true> {
         message?: T;
         id?: T;
       };
+  requiresConsent?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -804,6 +909,8 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
         value?: T;
         id?: T;
       };
+  consentGiven?: T;
+  consentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
