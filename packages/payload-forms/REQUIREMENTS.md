@@ -7,6 +7,7 @@ Verificado: 2026-12-23
 - El navegador envía a `POST /api/form-submissions/submit` (ya no al REST de `form-submissions`, que queda cerrado) con `honeypot` y `renderedAt`, y `turnstileToken` si hay Turnstile.
 - Si una página leía `forms` por la API desde el navegador, ahora lo lee en el servidor con `getPublicForm` (o el sitio deja su `read` abierto a propósito).
 - Un limitador de peticiones para `rateLimit` (por ejemplo el de `payload-security`).
+- Para `/react`: `react` `^19.0.0` (peer opcional) y componentes cliente (`'use client'`). Turnstile es opcional: sin site key, `useTurnstile` no carga nada. Si el sitio tiene una CSP, `https://challenges.cloudflare.com` va en `script-src` y `frame-src` cuando use Turnstile.
 - Turnstile (opcional): un widget en Cloudflare con su site key (pública) y su secret (variable de entorno del sitio, nunca en el repo).
 - Origen del lead (opcional): un middleware del sitio que guarde los `utm_*` del query string en cookies.
 
