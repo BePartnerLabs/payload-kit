@@ -24,6 +24,11 @@ export interface ImagesConfig<P extends Presets> extends UrlConfig {
   presets?: P
   /** Applied under every preset. Default: `{ format: 'auto' }`. */
   defaults?: TransformOptions
+  /**
+   * Local development: `/cdn-cgi/image` only exists behind Cloudflare, so `url`
+   * returns the original. Pass `process.env.NODE_ENV === 'development'`.
+   */
+  dev?: boolean
 }
 
 /** A media document, an image URL, or a relation that wasn't populated (an id, null). */
@@ -55,15 +60,18 @@ export function createImages<const P extends Presets = Record<never, TransformOp
       let options: TransformOptions
       if (typeof preset === 'string') {
         const named = presets[preset]
-        if (!named) throw new RangeError(`[payload-images] unknown preset "${preset}"`)
+        if (!named) throw new RangeError(`[payload-cloudflare-images] unknown preset "${preset}"`)
         options = named
       } else {
         options = preset
       }
       const merged: TransformOptions = { ...defaults, ...options, ...overrides }
-      if (typeof source === 'string') return cloudflareImageUrl(source, merged, config)
+      validateOptions(merged)
+      if (typeof source === 'string') {
+        return config.dev ? source : cloudflareImageUrl(source, merged, config)
+      }
       if (!source || typeof source !== 'object' || !source.url) return undefined
-      if (source.mimeType === 'image/svg+xml') return source.url
+      if (config.dev || source.mimeType === 'image/svg+xml') return source.url
       if (merged.gravity === undefined) merged.gravity = focalGravity(source)
       return cloudflareImageUrl(source.url, merged, config)
     },

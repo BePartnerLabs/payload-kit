@@ -1,4 +1,4 @@
-import { createImages } from '@be-partner-labs/payload-images'
+import { createImages } from '@be-partner-labs/payload-cloudflare-images'
 
 // The zone that serves the media; a real site passes its own (img.example.com).
 export const images = createImages({

@@ -1,8 +1,8 @@
-# Requisitos — @be-partner-labs/payload-images
+# Requisitos — @be-partner-labs/payload-cloudflare-images
 
 Verificado: 2026-12-23
 
-- Sin peers: corre en el servidor y en el navegador. `/next` sirve con el loader de `next/image` (Next 16).
+- `payload` `^3.94.0` (peer opcional), solo para `imagesPlugin`. Lo demás no tiene peers: corre en el servidor y en el navegador. `/next` sirve con el loader de `next/image` (Next 16).
 - Las imágenes se sirven desde un dominio en Cloudflare (proxied) con Transformations activado. Lo habitual: un bucket R2 público con dominio propio, por ejemplo `img.example.com`. El sitio puede estar en Vercel: solo las imágenes pasan por Cloudflare.
 - La colección de media de Payload guarda en ese bucket y sus URLs apuntan a ese dominio. Con `focalPoint: true` (el default) y sin `imageSizes`: los tamaños los hace Cloudflare. Quitar `imageSizes` de una colección existente necesita una migración.
 - Un bucket privado (por ejemplo los adjuntos de `payload-security`, con URLs firmadas) nunca se sirve por este dominio ni se transforma.

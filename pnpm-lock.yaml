@@ -60,6 +60,15 @@ importers:
         specifier: 3.97.0
         version: 3.97.0(graphql@16.15.0)(typescript@7.1.2)
 
+  packages/payload-cloudflare-images:
+    devDependencies:
+      graphql:
+        specifier: 16.15.0
+        version: 16.15.0
+      payload:
+        specifier: 3.97.0
+        version: 3.97.0(graphql@16.15.0)(typescript@7.1.2)
+
   packages/payload-consent:
     devDependencies:
       '@types/react':
@@ -95,8 +104,6 @@ importers:
       payload:
         specifier: 3.97.0
         version: 3.97.0(graphql@16.15.0)(typescript@7.1.2)
-
-  packages/payload-images: {}
 
   packages/payload-proposals:
     devDependencies:
@@ -211,15 +218,15 @@ importers:
       '@be-partner-labs/payload-audit':
         specifier: workspace:*
         version: link:../packages/payload-audit
+      '@be-partner-labs/payload-cloudflare-images':
+        specifier: workspace:*
+        version: link:../packages/payload-cloudflare-images
       '@be-partner-labs/payload-consent':
         specifier: workspace:*
         version: link:../packages/payload-consent
       '@be-partner-labs/payload-hello':
         specifier: workspace:*
         version: link:../packages/payload-hello
-      '@be-partner-labs/payload-images':
-        specifier: workspace:*
-        version: link:../packages/payload-images
       '@be-partner-labs/payload-proposals':
         specifier: workspace:*
         version: link:../packages/payload-proposals

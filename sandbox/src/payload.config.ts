@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { analyticsPlugin } from '@be-partner-labs/payload-analytics'
+import { imagesPlugin } from '@be-partner-labs/payload-cloudflare-images'
 import { consentPlugin } from '@be-partner-labs/payload-consent'
 import { helloPlugin } from '@be-partner-labs/payload-hello'
 import { redirectsPlugin } from '@be-partner-labs/payload-redirects'
@@ -16,6 +17,7 @@ import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
 import { consent } from './consent'
 import { consentRateLimit } from './consentRateLimit'
+import { images } from './images'
 import { paths } from './paths'
 import { siteTexts, siteTextsTabs } from './siteTexts'
 
@@ -40,5 +42,6 @@ export default buildConfig({
     siteTextsPlugin({ texts: siteTexts, tabs: siteTextsTabs }),
     consentPlugin({ consent, rateLimit: consentRateLimit }),
     analyticsPlugin(),
+    imagesPlugin({ collections: [Media.slug], images }),
   ],
 })

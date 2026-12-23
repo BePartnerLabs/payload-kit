@@ -1,5 +1,5 @@
 {
-  "name": "@be-partner-labs/payload-images",
+  "name": "@be-partner-labs/payload-cloudflare-images",
   "version": "0.8.0",
   "description": "Imágenes con Cloudflare Image Transformations: URLs de recorte, calidad y formato, el punto focal de Payload como gravity, presets con nombre y un loader para next/image.",
   "type": "module",
@@ -7,9 +7,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BePartnerLabs/payload-kit.git",
-    "directory": "packages/payload-images"
+    "directory": "packages/payload-cloudflare-images"
   },
-  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-images#readme",
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-cloudflare-images#readme",
   "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
   "publishConfig": {
     "access": "public",
@@ -36,5 +36,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "devDependencies": {
+    "graphql": "16.15.0",
+    "payload": "3.97.0"
+  },
+  "peerDependencies": {
+    "payload": "^3.94.0"
+  },
+  "peerDependenciesMeta": {
+    "payload": {
+      "optional": true
+    }
+  }
 }

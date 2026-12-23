@@ -1,4 +1,6 @@
-# @be-partner-labs/payload-images
+# @be-partner-labs/payload-cloudflare-images
+
+No sube nada al almacenamiento de Cloudflare Images: transforma las imágenes que ya están en tu bucket (R2 u otro).
 
 Imágenes servidas con [Cloudflare Image Transformations](https://developers.cloudflare.com/images/optimization/transformations/): Cloudflare recorta, cambia el tamaño, elige el formato que soporta el navegador (`format=auto`) y cachea, a partir del original guardado en el bucket (R2 u otro). Payload deja de generar tamaños con sharp.
 
@@ -7,13 +9,13 @@ Imágenes servidas con [Cloudflare Image Transformations](https://developers.clo
 - **URLs estables.** Las opciones siempre van en el mismo orden y el punto focal se redondea, así la misma imagen con el mismo preset es la misma URL: pega en la caché y cuenta una sola vez en las transformaciones únicas del mes.
 - **Solo imágenes de la zona.** Una imagen de otro origen, un SVG o un `data:` quedan como están.
 
-| Entrada                           | Qué trae                                                                                     |
-| --------------------------------- | -------------------------------------------------------------------------------------------- |
-| `@be-partner-labs/payload-images` | `createImages`, `definePresets`, `focalGravity`, `cloudflareImageUrl`. Sin Payload ni React. |
-| `/next`                           | `createCloudflareLoader`: loader para `next/image`.                                          |
+| Entrada                                      | Qué trae                                                                                                     |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `@be-partner-labs/payload-cloudflare-images` | `createImages`, `definePresets`, `focalGravity`, `cloudflareImageUrl` y el plugin `imagesPlugin`. Sin React. |
+| `/next`                                      | `createCloudflareLoader`: loader para `next/image`.                                                          |
 
 ```sh
-pnpm add @be-partner-labs/payload-images
+pnpm add @be-partner-labs/payload-cloudflare-images
 ```
 
 Lo que el sitio necesita antes (bucket, dominio en Cloudflare, Transformations activado, storage de Payload) está en [REQUIREMENTS.md](REQUIREMENTS.md).
@@ -22,7 +24,7 @@ Lo que el sitio necesita antes (bucket, dominio en Cloudflare, Transformations a
 
 ```ts
 // src/images.ts
-import { createImages } from '@be-partner-labs/payload-images'
+import { createImages } from '@be-partner-labs/payload-cloudflare-images'
 
 export const images = createImages({
   baseUrl: 'https://img.example.com', // el dominio de la zona que sirve la media
@@ -53,6 +55,7 @@ images.url(media, { width: 400, height: 400, fit: 'crop', gravity: 'face' })
 | `baseUrl`            | —                    | Origen de la zona que sirve las imágenes. Las URLs de otro origen no se transforman.                                        |
 | `presets`            | —                    | Recortes con nombre.                                                                                                        |
 | `defaults`           | `{ format: 'auto' }` | Debajo de cada preset, por ejemplo `{ format: 'auto', quality: 80 }`.                                                       |
+| `dev`                | `false`              | Desarrollo local: `url` devuelve el original, porque `/cdn-cgi/image` solo existe detrás de Cloudflare.                     |
 | `fallbackToOriginal` | `true`               | Manda `onerror=redirect`: si la transformación falla (cuota del mes agotada, archivo roto), Cloudflare entrega el original. |
 
 Opciones de cada transformación: `width`, `height` (pixeles), `fit` (`scale-down` por defecto en Cloudflare: nunca recorta ni agranda; `contain`, `cover`, `crop`, `pad`, `squeeze`), `quality` (1–100 o `high`, `medium-high`, `medium-low`, `low`), `format` (`auto`, `avif`, `webp`, `jpeg`, `baseline-jpeg`), `dpr` (hasta 2) y `gravity` (`auto`, `face`, `left`, `right`, `top`, `bottom` o `{ x, y }` de 0 a 1). Otra clave no se manda.
@@ -60,6 +63,28 @@ Opciones de cada transformación: `width`, `height` (pixeles), `fit` (`scale-dow
 ### Cuidar la cuota
 
 En el plan Free de Cloudflare Images entran 5.000 transformaciones únicas al mes; cada combinación distinta de imagen y opciones cuenta una vez. Pasado el límite, lo ya cacheado se sigue sirviendo y lo nuevo cae al original (con `fallbackToOriginal`). Para gastar menos: pocos presets en vez de anchos sueltos, y los mismos presets en todo el sitio.
+
+## El plugin de Payload
+
+```ts
+// payload.config.ts
+import { imagesPlugin } from '@be-partner-labs/payload-cloudflare-images'
+import { images } from './images' // el createImages de arriba
+
+plugins: [imagesPlugin({ collections: ['media'], images })]
+```
+
+- **Miniaturas del admin desde Cloudflare.** La lista, los campos de relación y la vista de edición muestran un recorte alrededor del punto focal (el `thumbnailURL` del documento), en vez del original completo.
+- **Sin `imageSizes`.** Si una colección listada los declara, falla al arrancar: los tamaños los hace Cloudflare y así sharp no trabaja en cada upload. Quitarlos de una colección existente necesita una migración (se borran las columnas `sizes_*`).
+- También falla al arrancar si un slug no existe o no es una colección de uploads, o si `adminThumbnail` trae un preset que no existe.
+
+| Opción           | Por defecto                                 | Qué                                                                                |
+| ---------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `collections`    | —                                           | Slugs de las colecciones de uploads que sirve Cloudflare.                          |
+| `images`         | —                                           | El `createImages` del sitio.                                                       |
+| `adminThumbnail` | `{ width: 320, height: 320, fit: 'cover' }` | Un preset de `images` u opciones. Un `adminThumbnail` propio de la colección gana. |
+
+Con `dev` en `createImages`, las miniaturas del admin local son los originales.
 
 ## next/image
 
@@ -70,7 +95,7 @@ images: { loader: 'custom', loaderFile: './src/imageLoader.ts' }
 
 ```ts
 // src/imageLoader.ts
-import { createCloudflareLoader } from '@be-partner-labs/payload-images/next'
+import { createCloudflareLoader } from '@be-partner-labs/payload-cloudflare-images/next'
 
 export default createCloudflareLoader({
   baseUrl: process.env.NEXT_PUBLIC_MEDIA_URL ?? '',
