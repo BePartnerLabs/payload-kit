@@ -50,19 +50,55 @@ images.url(media, { width: 400, height: 400, fit: 'crop', gravity: 'face' })
 - Un preset que no existe o un valor que Cloudflare rechazaría (`width: 0`, `quality: 300`, `dpr: 3`) lanza un `RangeError`. En los presets, al arrancar.
 - El punto focal solo se manda cuando el recorte corta la imagen (`fit: 'cover'` o `'crop'`); un `gravity` del preset o de las opciones le gana. El centro (50/50) no se manda: es el default de Cloudflare.
 
-| Opción               | Por defecto          | Qué                                                                                                                         |
-| -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `baseUrl`            | —                    | Origen de la zona que sirve las imágenes. Las URLs de otro origen no se transforman.                                        |
-| `presets`            | —                    | Recortes con nombre.                                                                                                        |
-| `defaults`           | `{ format: 'auto' }` | Debajo de cada preset, por ejemplo `{ format: 'auto', quality: 80 }`.                                                       |
-| `dev`                | `false`              | Desarrollo local: `url` devuelve el original, porque `/cdn-cgi/image` solo existe detrás de Cloudflare.                     |
-| `fallbackToOriginal` | `true`               | Manda `onerror=redirect`: si la transformación falla (cuota del mes agotada, archivo roto), Cloudflare entrega el original. |
+| Opción               | Por defecto               | Qué                                                                                                                         |
+| -------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `baseUrl`            | —                         | Origen de la zona que sirve las imágenes. Las URLs de otro origen no se transforman.                                        |
+| `presets`            | —                         | Recortes con nombre.                                                                                                        |
+| `defaults`           | `{ format: 'auto' }`      | Debajo de cada preset, por ejemplo `{ format: 'auto', quality: 80 }`.                                                       |
+| `widths`             | 320, 640, 960, 1280, 1920 | Los anchos que puede usar un `srcSet`.                                                                                      |
+| `dev`                | `false`                   | Desarrollo local: `url` devuelve el original, porque `/cdn-cgi/image` solo existe detrás de Cloudflare.                     |
+| `fallbackToOriginal` | `true`                    | Manda `onerror=redirect`: si la transformación falla (cuota del mes agotada, archivo roto), Cloudflare entrega el original. |
 
 Opciones de cada transformación: `width`, `height` (pixeles), `fit` (`scale-down` por defecto en Cloudflare: nunca recorta ni agranda; `contain`, `cover`, `crop`, `pad`, `squeeze`), `quality` (1–100 o `high`, `medium-high`, `medium-low`, `low`), `format` (`auto`, `avif`, `webp`, `jpeg`, `baseline-jpeg`), `dpr` (hasta 2) y `gravity` (`auto`, `face`, `left`, `right`, `top`, `bottom` o `{ x, y }` de 0 a 1). Otra clave no se manda.
 
 ### Cuidar la cuota
 
 En el plan Free de Cloudflare Images entran 5.000 transformaciones únicas al mes; cada combinación distinta de imagen y opciones cuenta una vez. Pasado el límite, lo ya cacheado se sigue sirviendo y lo nuevo cae al original (con `fallbackToOriginal`). Para gastar menos: pocos presets en vez de anchos sueltos, y los mismos presets en todo el sitio.
+
+## Responsive: el recorte en cada ancho
+
+```tsx
+// server component, con un <img>
+;<img
+  {...images.attributes(page.image, 'card')}
+  sizes="(min-width: 768px) 50vw, 100vw"
+  alt={page.image.alt}
+/>
+```
+
+`images.attributes(source, preset)` da `src`, `srcSet`, `width` y `height` (la proporción, para que la página no salte). `images.srcSet(source, preset)` da solo el `srcset`: el mismo recorte y punto focal en cada ancho de `widths`, con el alto escalado.
+
+- Solo anchos hasta el doble del preset (`dpr` 2) y, para un documento, hasta el ancho del original: nunca pide más pixeles de los que hay.
+- `widths` es una lista corta y fija (por defecto 320, 640, 960, 1280 y 1920): cada ancho es una transformación única más por imagen.
+- Un SVG, un video de la colección de media o una relación sin poblar no tienen `srcSet`; en `dev` tampoco.
+
+Con `next/image` y un recorte, el loader global no sirve (Next solo le pasa el ancho). `loaderFor` aplica el preset en cada ancho; las funciones no cruzan desde un server component, así que va en un client component:
+
+```tsx
+'use client'
+import Image from 'next/image'
+import { loaderFor } from '@be-partner-labs/payload-cloudflare-images/next'
+import { images } from '@/images'
+
+;<Image
+  loader={loaderFor(images, media, 'card')}
+  src={media.url}
+  width={800}
+  height={600}
+  sizes="50vw"
+  alt={media.alt}
+/>
+```
 
 ## El plugin de Payload
 

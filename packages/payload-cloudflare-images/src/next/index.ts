@@ -1,4 +1,5 @@
-import { cloudflareImageUrl, type Quality } from '../url.js'
+import type { ImageSource, Images, PresetOrOptions, Presets } from '../images.js'
+import { cloudflareImageUrl, type Quality, type TransformOptions } from '../url.js'
 
 /** What `next/image` passes to a loader (same shape as its `ImageLoaderProps`). */
 export interface LoaderProps {
@@ -39,5 +40,31 @@ export function createCloudflareLoader(options: CloudflareLoaderOptions) {
       { width, quality: quality ?? options.quality, format: 'auto' },
       { baseUrl: options.baseUrl, fallbackToOriginal: options.fallbackToOriginal },
     )
+  }
+}
+
+/**
+ * A loader for one `<Image>` with a crop: `next/image` only passes the width,
+ * so the global loader can't know the preset. This one applies the preset's
+ * crop and focal point at every width Next asks for, keeping its ratio.
+ * Functions don't cross from a server component: use it in a client component.
+ *
+ * ```tsx
+ * <Image loader={loaderFor(images, media, 'card')} src={media.url} width={800} height={600} alt="" />
+ * ```
+ */
+export function loaderFor<P extends Presets>(
+  images: Images<P>,
+  source: ImageSource,
+  preset: PresetOrOptions<P>,
+  overrides?: TransformOptions,
+) {
+  return function presetLoader({ src, width, quality }: LoaderProps): string {
+    const options = { ...images.atWidth(preset, width), ...overrides }
+    if (quality !== undefined && overrides?.quality === undefined) options.quality = quality
+    // An unpopulated relation (an id, null) still has the src next/image was given.
+    const from =
+      typeof source === 'string' || (typeof source === 'object' && source?.url) ? source : src
+    return images.url(from, options) ?? src
   }
 }

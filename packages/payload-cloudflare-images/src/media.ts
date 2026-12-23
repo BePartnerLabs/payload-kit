@@ -4,6 +4,9 @@ import type { Gravity } from './url.js'
 export interface MediaLike {
   url?: string | null
   mimeType?: string | null
+  /** Pixels of the original, as Payload stores them. */
+  width?: number | null
+  height?: number | null
   /** Payload's focal point, 0–100 from the left. */
   focalX?: number | null
   /** Payload's focal point, 0–100 from the top. */

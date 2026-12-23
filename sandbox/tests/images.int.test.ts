@@ -37,6 +37,11 @@ describe('payload-cloudflare-images with a real Payload upload', () => {
     expect(images.url(media, 'card')).toBe(
       `https://img.example.test/cdn-cgi/image/width=800,height=600,fit=cover,gravity=0.3x0.6,format=auto,onerror=redirect${path}`,
     )
+    // Responsive: never wider than the original Payload measured (a 1×1 pixel here).
+    expect(media.width).toBe(1)
+    expect(images.srcSet(media, 'card')).toBe(
+      `https://img.example.test/cdn-cgi/image/width=1,height=1,fit=cover,gravity=0.3x0.6,format=auto,onerror=redirect${path} 1w`,
+    )
     // imagesPlugin: the admin thumbnail is a Cloudflare crop too.
     expect(media.thumbnailURL).toBe(
       `https://img.example.test/cdn-cgi/image/width=320,height=320,fit=cover,gravity=0.3x0.6,format=auto,onerror=redirect${path}`,
