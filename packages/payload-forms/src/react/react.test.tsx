@@ -1,0 +1,164 @@
+// @vitest-environment happy-dom
+// @vitest-environment-options {"settings":{"handleDisabledFileLoadingAsSuccess":true}}
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { HONEYPOT_NAME, TURNSTILE_SCRIPT, useFormSubmission, useTurnstile } from './index.js'
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+type Hook = ReturnType<typeof useFormSubmission>
+let root: Root
+let container: HTMLElement
+let hook: Hook
+
+const reply = (status: number, body: unknown) =>
+  vi.fn(async () => new Response(JSON.stringify(body), { status }))
+
+function Form(props: Parameters<typeof useFormSubmission>[0]) {
+  hook = useFormSubmission(props)
+  return <input {...hook.honeypotProps} />
+}
+
+let widget: ReturnType<typeof useTurnstile>
+function Widget({ siteKey, active }: { siteKey?: string; active?: boolean }) {
+  widget = useTurnstile(siteKey, { active })
+  return <div ref={widget.ref} />
+}
+
+const sent = (fetchMock: ReturnType<typeof vi.fn>) =>
+  JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)
+
+beforeEach(() => {
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+})
+afterEach(() => {
+  act(() => root.unmount())
+  container.remove()
+  document.head.replaceChildren()
+  Reflect.deleteProperty(window, 'turnstile')
+})
+
+describe('useFormSubmission', () => {
+  it('sends the values with the honeypot, when it was shown and the token', async () => {
+    const fetchMock = reply(201, { ok: true, id: 7 })
+    const resetToken = vi.fn()
+    act(() =>
+      root.render(
+        <Form form={3} fetch={fetchMock} turnstile={{ token: 't0k', reset: resetToken }} />,
+      ),
+    )
+    let result: unknown
+    await act(async () => {
+      result = await hook.submit({ email: 'ana@example.cl', interests: ['a', 'b'] })
+    })
+    expect(result).toEqual({ ok: true, id: 7 })
+    expect(hook.status).toBe('done')
+    const [url] = fetchMock.mock.calls[0] as unknown as [string]
+    expect(url).toBe('/api/form-submissions/submit')
+    const body = sent(fetchMock)
+    expect(body).toMatchObject({
+      form: 3,
+      honeypot: '',
+      turnstileToken: 't0k',
+      submissionData: [
+        { field: 'email', value: 'ana@example.cl' },
+        { field: 'interests', value: 'a, b' },
+      ],
+    })
+    expect(typeof body.renderedAt).toBe('number')
+    // A token works once.
+    expect(resetToken).toHaveBeenCalledOnce()
+  })
+
+  it('renders a hidden field a bot fills, and sends what it typed', async () => {
+    const fetchMock = reply(201, { ok: true })
+    act(() => root.render(<Form form={3} fetch={fetchMock} />))
+    const input = container.querySelector('input') as HTMLInputElement
+    expect(input.name).toBe(HONEYPOT_NAME)
+    expect(input.tabIndex).toBe(-1)
+    expect(input.getAttribute('aria-hidden')).toBe('true')
+    input.value = 'http://spam'
+    await act(async () => {
+      await hook.submit([{ field: 'email', value: 'x@y.cl' }])
+    })
+    expect(sent(fetchMock).honeypot).toBe('http://spam')
+  })
+
+  it('gives back the issues per field as codes', async () => {
+    const fetchMock = reply(400, { error: 'invalid', issues: [{ field: 'email', code: 'email' }] })
+    act(() => root.render(<Form form={3} fetch={fetchMock} />))
+    await act(async () => {
+      await hook.submit({ email: 'ana@' })
+    })
+    expect(hook.status).toBe('error')
+    expect(hook.error).toBe('invalid')
+    expect(hook.issueFor('email')).toBe('email')
+    expect(hook.issueFor('name')).toBeUndefined()
+    act(() => hook.reset())
+    expect([hook.status, hook.issues]).toEqual(['idle', []])
+  })
+
+  it('a 429 without a body, and no network, are codes too', async () => {
+    const limited = vi.fn(async () => new Response('slow down', { status: 429 }))
+    act(() => root.render(<Form form={3} fetch={limited} />))
+    await act(async () => {
+      await hook.submit({})
+    })
+    expect(hook.error).toBe('rateLimited')
+    const offline = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    act(() => root.render(<Form form={3} fetch={offline} />))
+    await act(async () => {
+      await hook.submit({})
+    })
+    expect(hook.error).toBe('network')
+  })
+})
+
+describe('useTurnstile', () => {
+  it('without a site key does nothing: no script, no token', () => {
+    act(() => root.render(<Widget />))
+    expect(document.querySelector('script')).toBeNull()
+    expect(widget.enabled).toBe(false)
+    expect(widget.token).toBeUndefined()
+  })
+
+  it('waits until the form is used and loads the script once per page', () => {
+    act(() => root.render(<Widget siteKey="0x4AAA" active={false} />))
+    expect(document.querySelector('script')).toBeNull()
+    act(() =>
+      root.render(
+        <>
+          <Widget siteKey="0x4AAA" />
+          <Widget siteKey="0x4AAA" />
+        </>,
+      ),
+    )
+    const scripts = document.querySelectorAll('script')
+    expect([...scripts].map((s) => s.src)).toEqual([TURNSTILE_SCRIPT])
+  })
+
+  it('renders the widget, keeps the token, resets it and removes the widget', async () => {
+    const render = vi.fn((_el: HTMLElement, opts: { callback: (t: string) => void }) => {
+      opts.callback('tok-1')
+      return 'w1'
+    })
+    const api = { render, reset: vi.fn(), remove: vi.fn() }
+    Object.assign(window, { turnstile: api })
+    await act(async () => root.render(<Widget siteKey="0x4AAA" />))
+    expect(render).toHaveBeenCalledOnce()
+    expect(widget.token).toBe('tok-1')
+
+    act(() => widget.reset())
+    expect(api.reset).toHaveBeenCalledWith('w1')
+    expect(widget.token).toBeUndefined()
+
+    act(() => root.unmount())
+    expect(api.remove).toHaveBeenCalledWith('w1')
+    root = createRoot(container)
+  })
+})

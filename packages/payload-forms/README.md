@@ -7,7 +7,7 @@ Formularios del [Form Builder de Payload](https://payloadcms.com/docs/plugins/fo
 - **De dónde vino el lead.** La página y la campaña, anotadas por el servidor para todos los formularios.
 - **Sin integraciones.** Monday, Odoo o un CRM los conecta cada sitio.
 
-Trae el core (funciones puras) y el plugin, que cierra el `create` público y agrega el endpoint de envío. Los webhooks y los hooks de React vienen después.
+Trae el core (funciones puras), el plugin, que cierra el `create` público y agrega el endpoint de envío, y `/react`, hooks sin UI para enviar a ese endpoint desde el navegador. Los webhooks vienen después.
 
 ```sh
 pnpm add @be-partner-labs/payload-forms
@@ -66,6 +66,47 @@ Un `afterSubmit` que falla (un CRM caído) queda en el log y no deshace el enví
 | `labels`          | inglés y español | Etiquetas del admin.                                                 |
 
 Si el sitio corre `payload-audit`, el endpoint va en `reviewedEndpoints` (es público a propósito).
+
+## En el navegador: `/react`
+
+Hooks sin componentes: el HTML, los estilos y los textos son del sitio. Necesitan `react` 19 (peer opcional).
+
+```tsx
+'use client'
+import { useFormSubmission, useTurnstile } from '@be-partner-labs/payload-forms/react'
+
+export function ContactForm({ form, siteKey }: { form: PublicForm; siteKey?: string }) {
+  const [open, setOpen] = useState(false)
+  const turnstile = useTurnstile(siteKey, { active: open }) // sin siteKey no hace nada
+  const { submit, status, error, issueFor, honeypotProps } = useFormSubmission({
+    form: form.id,
+    turnstile,
+  })
+
+  return (
+    <form
+      onFocus={() => setOpen(true)}
+      onSubmit={async (event) => {
+        event.preventDefault()
+        await submit(Object.fromEntries(new FormData(event.currentTarget)))
+      }}
+    >
+      <input {...honeypotProps} />
+      <input name="email" type="email" aria-invalid={Boolean(issueFor('email'))} />
+      {issueFor('email') && <p>{texts.errors[issueFor('email')]}</p>}
+      <div ref={turnstile.ref} />
+      <button disabled={status === 'sending'}>{form.submitButtonLabel}</button>
+      {status === 'done' && <p>{form.confirmationMessage}</p>}
+    </form>
+  )
+}
+```
+
+- **`useFormSubmission({ form, endpoint?, turnstile? })`** envía a `/api/form-submissions/submit` con el campo trampa, la hora en que se mostró el formulario y el token. Devuelve `submit(valores)` (un objeto o `[{ field, value }]`; los arrays se unen con coma), `status` (`idle`, `sending`, `done`, `error`), `error` e `issues` como códigos (`issueFor(campo)`), `honeypotProps` y `reset()`.
+- **`honeypotProps`** va en un `<input>` dentro del `<form>`: queda fuera de la pantalla, sin foco con Tab, oculto a lectores de pantalla y sin autocompletar. Una persona no lo llena; un bot sí.
+- **Códigos de `error`:** `invalid` (mira `issues`), `rateLimited`, `botCheckFailed`, `unknownForm`, `invalidBody`, `notStored`, `network`. Los textos los pone el sitio.
+- **`useTurnstile(siteKey, { active })`** es opcional. Carga el script de Cloudflare una vez por página y dibuja el widget solo cuando `active` (por ejemplo, al enfocar el formulario): una página con varios formularios no carga un desafío por cada uno. El token sirve una vez: `useFormSubmission` lo resetea después de cada intento. Si el script no carga, el formulario igual se envía y el servidor decide.
+- `validateSubmission` y `validateValue` también salen de `/react`, para validar antes de enviar con las mismas reglas del servidor (sirven con `react-hook-form`).
 
 ## Validación
 

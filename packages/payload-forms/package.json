@@ -19,6 +19,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
     }
   },
   "files": [
@@ -35,18 +39,27 @@
   "sideEffects": false,
   "devDependencies": {
     "@payloadcms/plugin-form-builder": "3.97.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "graphql": "16.15.0",
-    "payload": "3.97.0"
+    "happy-dom": "21.0.4",
+    "payload": "3.97.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "peerDependencies": {
     "@payloadcms/plugin-form-builder": "^3.94.0",
-    "payload": "^3.94.0"
+    "payload": "^3.94.0",
+    "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "@payloadcms/plugin-form-builder": {
       "optional": true
     },
     "payload": {
+      "optional": true
+    },
+    "react": {
       "optional": true
     }
   }
