@@ -141,12 +141,15 @@ export default createCloudflareLoader({
 
 `<Image>` pide cada ancho de su `srcset` a Cloudflare con `format=auto`; nunca agranda (el `fit` por defecto de Cloudflare). En desarrollo (`dev`) devuelve el original, porque `/cdn-cgi/image` solo existe detrás de Cloudflare.
 
-| Opción               | Por defecto           | Qué                                                        |
-| -------------------- | --------------------- | ---------------------------------------------------------- |
-| `baseUrl`            | —                     | Origen de la zona que sirve las imágenes.                  |
-| `quality`            | el de Cloudflare (85) | Cuando `<Image>` no pasa `quality`.                        |
-| `dev`                | `false`               | Devuelve el original, con el ancho en la query.            |
-| `fallbackToOriginal` | `true`                | `onerror=redirect` al original si la transformación falla. |
+| Opción               | Por defecto               | Qué                                                                                  |
+| -------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
+| `baseUrl`            | —                         | Origen de la zona que sirve las imágenes.                                            |
+| `quality`            | el de Cloudflare (85)     | Cuando `<Image>` no pasa `quality`.                                                  |
+| `dev`                | `false`                   | Devuelve el original, con el ancho en la query.                                      |
+| `fallbackToOriginal` | `true`                    | `onerror=redirect` al original si la transformación falla.                           |
+| `widths`             | 320, 640, 960, 1280, 1920 | Cada ancho que pide `<Image>` se redondea hacia arriba al más cercano de esta lista. |
+
+**La cuota con next/image.** Next arma el `srcset` con 16 anchos por defecto (`deviceSizes` + `imageSizes`): sin redondear, cada foto serían unas 15 transformaciones únicas y unas 330 fotos agotarían las 5.000 del plan Free. El loader redondea cada ancho hacia arriba a `widths`, así una foto cuesta como máximo 5; un tamaño baja algo más pesado de lo justo (960 en vez de 828). Acotar también `deviceSizes` e `imageSizes` en `next.config` deja el `srcset` más corto, pero ya no cambia la cuota. `loaderFor` redondea con los `widths` de `createImages`.
 
 ## Sin presets
 

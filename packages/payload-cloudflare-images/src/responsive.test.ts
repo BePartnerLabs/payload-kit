@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createImages, scaleToWidth } from './index.js'
+import { createImages, scaleToWidth, snapWidth } from './index.js'
 import { loaderFor } from './next/index.js'
 
 const images = createImages({
@@ -85,6 +85,16 @@ describe('attributes', () => {
 
   it('nothing for an unpopulated relation', () => {
     expect(images.attributes(null, 'card')).toBeUndefined()
+  })
+})
+
+describe('snapWidth', () => {
+  it('rounds up to the nearest width of the list, or the largest', () => {
+    expect(snapWidth(641)).toBe(960)
+    expect(snapWidth(640)).toBe(640)
+    expect(snapWidth(5000)).toBe(1920)
+    expect(snapWidth(10, [300, 100])).toBe(100)
+    expect(images.snap(700)).toBe(960)
   })
 })
 

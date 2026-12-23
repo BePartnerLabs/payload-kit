@@ -9,6 +9,7 @@ export {
   type PresetOrOptions,
   type Presets,
   scaleToWidth,
+  snapWidth,
 } from './images.js'
 export { focalGravity, type MediaLike } from './media.js'
 export { type ImagesPluginOptions, imagesPlugin } from './plugin.js'
