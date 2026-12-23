@@ -7,6 +7,7 @@ export {
   type Presets,
 } from './images.js'
 export { focalGravity, type MediaLike } from './media.js'
+export { type ImagesPluginOptions, imagesPlugin } from './plugin.js'
 export {
   cloudflareImageUrl,
   type Fit,

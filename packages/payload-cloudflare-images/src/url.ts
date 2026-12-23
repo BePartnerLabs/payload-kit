@@ -40,14 +40,16 @@ const CROPPING = new Set<string>(['cover', 'crop'])
 
 const pixels = (name: string, value: number) => {
   if (!Number.isInteger(value) || value <= 0) {
-    throw new RangeError(`[payload-images] ${name} must be a positive integer, got ${value}`)
+    throw new RangeError(
+      `[payload-cloudflare-images] ${name} must be a positive integer, got ${value}`,
+    )
   }
   return `${name}=${value}`
 }
 
 const unit = (value: number) => {
   if (!Number.isFinite(value) || value < 0 || value > 1) {
-    throw new RangeError(`[payload-images] gravity x and y go from 0 to 1, got ${value}`)
+    throw new RangeError(`[payload-cloudflare-images] gravity x and y go from 0 to 1, got ${value}`)
   }
   return Math.round(value * 100) / 100
 }
@@ -69,19 +71,19 @@ export function serialize(options: TransformOptions): string[] {
   if (height !== undefined) out.push(pixels('height', height))
   if (dpr !== undefined) {
     if (!Number.isFinite(dpr) || dpr <= 0 || dpr > 2) {
-      throw new RangeError(`[payload-images] dpr goes up to 2, got ${dpr}`)
+      throw new RangeError(`[payload-cloudflare-images] dpr goes up to 2, got ${dpr}`)
     }
     if (dpr !== 1) out.push(`dpr=${dpr}`)
   }
   if (fit !== undefined) {
-    if (!FITS.has(fit)) throw new RangeError(`[payload-images] unknown fit "${fit}"`)
+    if (!FITS.has(fit)) throw new RangeError(`[payload-cloudflare-images] unknown fit "${fit}"`)
     out.push(`fit=${fit}`)
   }
   if (gravity !== undefined) {
     let value: string
     if (typeof gravity === 'string') {
       if (!NAMED_GRAVITY.has(gravity)) {
-        throw new RangeError(`[payload-images] unknown gravity "${gravity}"`)
+        throw new RangeError(`[payload-cloudflare-images] unknown gravity "${gravity}"`)
       }
       value = gravity
     } else {
@@ -94,11 +96,13 @@ export function serialize(options: TransformOptions): string[] {
       typeof quality === 'number'
         ? Number.isInteger(quality) && quality >= 1 && quality <= 100
         : LEVELS.has(quality)
-    if (!ok) throw new RangeError(`[payload-images] quality goes from 1 to 100, got ${quality}`)
+    if (!ok)
+      throw new RangeError(`[payload-cloudflare-images] quality goes from 1 to 100, got ${quality}`)
     out.push(`quality=${quality}`)
   }
   if (format !== undefined) {
-    if (!FORMATS.has(format)) throw new RangeError(`[payload-images] unknown format "${format}"`)
+    if (!FORMATS.has(format))
+      throw new RangeError(`[payload-cloudflare-images] unknown format "${format}"`)
     out.push(`format=${format}`)
   }
   return out

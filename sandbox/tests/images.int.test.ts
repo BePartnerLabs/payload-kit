@@ -19,7 +19,7 @@ afterAll(async () => {
   await payload.destroy()
 })
 
-describe('payload-images with a real Payload upload', () => {
+describe('payload-cloudflare-images with a real Payload upload', () => {
   it('crops around the focal point the editor saved', async () => {
     const created = await payload.create({
       collection: 'media',
@@ -36,6 +36,10 @@ describe('payload-images with a real Payload upload', () => {
     const path = new URL(media.url as string, 'https://img.example.test').pathname
     expect(images.url(media, 'card')).toBe(
       `https://img.example.test/cdn-cgi/image/width=800,height=600,fit=cover,gravity=0.3x0.6,format=auto,onerror=redirect${path}`,
+    )
+    // imagesPlugin: the admin thumbnail is a Cloudflare crop too.
+    expect(media.thumbnailURL).toBe(
+      `https://img.example.test/cdn-cgi/image/width=320,height=320,fit=cover,gravity=0.3x0.6,format=auto,onerror=redirect${path}`,
     )
   })
 
