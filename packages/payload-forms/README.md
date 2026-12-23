@@ -57,6 +57,8 @@ export const POST = createSubmitRoute({ payload: () => getPayload({ config }) })
 
 En el navegador: `useFormSubmission({ form, endpoint: '/forms/submit' })`.
 
+**Idioma de los correos.** El form-builder manda los correos en el idioma del envío. Pasa `useFormSubmission({ form, locale })` (agrega `?locale=` al endpoint): el create recibe ese locale, tanto en `/api` como en `createSubmitRoute`. Sin locale, Payload usa el default.
+
 ### El endpoint
 
 ```json

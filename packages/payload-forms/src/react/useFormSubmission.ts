@@ -25,6 +25,8 @@ export interface UseFormSubmissionOptions {
   form: number | string
   /** Default: `/api/form-submissions/submit`. */
   endpoint?: string
+  /** The page's language, sent as `?locale=`: the Form Builder's e-mails go out in it. */
+  locale?: string
   /** From `useTurnstile`, when the site uses it. The token is single-use: it's reset after each attempt. */
   turnstile?: TurnstileHandle
   fetch?: typeof fetch
@@ -97,7 +99,11 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
 
   const submit = useCallback(
     async (values: Record<string, unknown> | readonly SubmissionEntry[]): Promise<SubmitResult> => {
-      const { form, endpoint, turnstile, fetch: doFetch } = latest.current
+      const { form, endpoint, locale, turnstile, fetch: doFetch } = latest.current
+      const base = endpoint ?? '/api/form-submissions/submit'
+      const url = locale
+        ? `${base}${base.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`
+        : base
       setStatus('sending')
       setError(undefined)
       setIssues([])
@@ -108,7 +114,7 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
         return { ok: false, error: code, issues: found }
       }
       try {
-        const response = await (doFetch ?? fetch)(endpoint ?? '/api/form-submissions/submit', {
+        const response = await (doFetch ?? fetch)(url, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           credentials: 'same-origin',

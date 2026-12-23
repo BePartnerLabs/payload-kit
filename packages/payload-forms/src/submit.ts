@@ -138,6 +138,7 @@ export function createSubmitHandler(options: SubmitOptions) {
       .catch(() => null)) as (Record<string, unknown> & { fields?: FieldSpec[] }) | null
     if (!form) return json({ error: 'unknownForm' }, 400)
 
+    const locale = typeof req.locale === 'string' ? req.locale : undefined
     const requiresConsent = form.requiresConsent === true
     const fields: FieldSpec[] = [
       ...(form.fields ?? []),
@@ -167,6 +168,8 @@ export function createSubmitHandler(options: SubmitOptions) {
             : {}),
         } as never,
         overrideAccess: true,
+        // The visitor's locale (`?locale=`): the Form Builder's e-mails are per language.
+        ...(locale ? { locale: locale as never } : {}),
         // Its own request, so its own transaction, committed before create
         // returns: afterSubmit (a CRM sync) never runs inside it and can't undo the lead.
       })) as SubmittedEvent['submission']
@@ -230,9 +233,12 @@ export function createSubmitRoute(options: SubmitRouteOptions) {
         `[payload-forms] no POST ${path} on "${slug}": is formBuilderPlugin(secureFormBuilder(...)) registered?`,
       )
     }
+    const locale = new URL(request.url).searchParams.get('locale') ?? undefined
     const req = {
       payload,
       user: null,
+      locale,
+      query: locale ? { locale } : {},
       headers: request.headers,
       url: request.url,
       json: () => request.json(),

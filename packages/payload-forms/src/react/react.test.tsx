@@ -114,6 +114,17 @@ describe('useFormSubmission', () => {
     expect(second.renderedAt).toBe(first)
   })
 
+  it('sends the locale so the e-mails go out in the page language', async () => {
+    const fetchMock = reply(201, { ok: true })
+    act(() =>
+      root.render(<Form form={3} fetch={fetchMock} locale="es" endpoint="/forms/submit?x=1" />),
+    )
+    await act(async () => {
+      await hook.submit({})
+    })
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('/forms/submit?x=1&locale=es')
+  })
+
   it('gives back the issues per field as codes', async () => {
     const fetchMock = reply(400, { error: 'invalid', issues: [{ field: 'email', code: 'email' }] })
     act(() => root.render(<Form form={3} fetch={fetchMock} />))
