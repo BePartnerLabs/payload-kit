@@ -96,7 +96,17 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
 
-  packages/payload-forms: {}
+  packages/payload-forms:
+    devDependencies:
+      '@payloadcms/plugin-form-builder':
+        specifier: 3.97.0
+        version: 3.97.0(@types/react@19.3.4)(monaco-editor@0.58.0)(next@16.5.3(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.97.0(graphql@16.15.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+      graphql:
+        specifier: 16.15.0
+        version: 16.15.0
+      payload:
+        specifier: 3.97.0
+        version: 3.97.0(graphql@16.15.0)(typescript@7.1.2)
 
   packages/payload-hello:
     devDependencies:

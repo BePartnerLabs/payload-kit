@@ -1,3 +1,4 @@
+export { DEFAULT_ADMIN_LABELS, type FormsAdminLabels } from './admin.js'
 export {
   type Envelope,
   type EnvelopeOptions,
@@ -9,6 +10,16 @@ export {
 } from './antibot.js'
 export { DEFAULT_LEAD_COOKIES, type LeadOriginOptions, leadOrigin } from './leadOrigin.js'
 export { normalizePhone, normalizeSubmission, normalizeWebsite } from './normalize.js'
+export { type SecureFormsOptions, secureFormBuilder } from './plugin.js'
+export { getPublicForm, PUBLIC_FORM_FIELDS } from './publicForm.js'
+export {
+  type AfterSubmit,
+  CONSENT_FIELD,
+  clientIp,
+  createSubmitHandler,
+  type SubmitOptions,
+  type SubmittedEvent,
+} from './submit.js'
 export {
   DATE_PATTERN,
   EMAIL_PATTERN,

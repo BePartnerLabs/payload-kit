@@ -7,11 +7,65 @@ Formularios del [Form Builder de Payload](https://payloadcms.com/docs/plugins/fo
 - **De dónde vino el lead.** La página y la campaña, anotadas por el servidor para todos los formularios.
 - **Sin integraciones.** Monday, Odoo o un CRM los conecta cada sitio.
 
-Esta versión trae el core: funciones puras, sin Payload ni React. El plugin (que cierra el `create` público y agrega el endpoint de envío), los webhooks y los hooks de React vienen después.
+Trae el core (funciones puras) y el plugin, que cierra el `create` público y agrega el endpoint de envío. Los webhooks y los hooks de React vienen después.
 
 ```sh
 pnpm add @be-partner-labs/payload-forms
 ```
+
+## El plugin
+
+```ts
+// payload.config.ts
+import { secureFormBuilder } from '@be-partner-labs/payload-forms'
+import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
+
+plugins: [
+  formBuilderPlugin(
+    secureFormBuilder(
+      { fields: { payment: false } }, // las opciones de siempre del form-builder
+      {
+        rateLimit: (req) => !allow(clientIp(req.headers) ?? 'unknown'), // true = rechazar (429)
+        turnstileSecret: process.env.TURNSTILE_SECRET_KEY, // o una función que lo lea de un global
+        afterSubmit: [syncToCrm], // lo propio del sitio
+      },
+    ),
+  ),
+]
+```
+
+`secureFormBuilder` devuelve las opciones de `formBuilderPlugin`: el sitio sigue llamando al plugin con su versión y sus campos propios.
+
+- **Sin `create` público** en `form-submissions`, aunque el sitio lo abra: los envíos entran por `POST /api/form-submissions/submit`. Read, update y delete quedan para usuarios logueados (update cerrado), salvo que el sitio los defina.
+- **`forms` cerrado a la API** salvo que el sitio defina su `read`: un formulario guarda los correos de notificación. La página lo lee en el servidor con `getPublicForm(payload, id)`, que devuelve solo lo que necesita (título, campos, botón, confirmación, `requiresConsent`).
+- **Consentimiento.** `requiresConsent` en el formulario: la página muestra una casilla obligatoria `consent`, el endpoint la exige y cada envío guarda `consentGiven` y `consentAt` (solo lectura) como prueba.
+- **En el admin, por campo:** tipo de valor en los de texto (texto, teléfono, web), texto de ejemplo y autocompletar del navegador elegido de una lista (un token mal escrito falla en silencio). Etiquetas en inglés y español (`labels`).
+- Agregarlo necesita una migración: columnas nuevas en `forms`, en sus bloques y en `form-submissions`.
+
+### El endpoint
+
+```json
+POST /api/form-submissions/submit
+{ "form": 12, "submissionData": [{ "field": "email", "value": "ana@example.cl" }],
+  "honeypot": "", "renderedAt": 1766500000000, "turnstileToken": "…" }
+```
+
+En orden: rate limit (429) → honeypot y tiempo (201 sin guardar nada) → Turnstile si hay secret (403) → el formulario (400 `unknownForm`) → validación contra sus campos (400 con `issues`) → normalización y origen del lead → el envío (con el access saltado: la colección rechaza creates públicos) → `afterSubmit`. Responde `{ ok: true, id }`, nunca el documento.
+
+Un `afterSubmit` que falla (un CRM caído) queda en el log y no deshace el envío. Los correos del form-builder siguen saliendo como siempre.
+
+| Opción            | Por defecto      | Qué                                                                  |
+| ----------------- | ---------------- | -------------------------------------------------------------------- |
+| `rateLimit`       | —                | `(req) => boolean`: true rechaza con 429. El limitador es del sitio. |
+| `turnstileSecret` | —                | El secret, o una función que lo lee. Sin secret, Turnstile apagado.  |
+| `minFillMs`       | 3000             | Más rápido que esto es un script.                                    |
+| `limits`          | 200 / 5000       | Largo máximo de texto y textarea.                                    |
+| `leadOrigin`      | `utm_*`          | Opciones de `leadOrigin`, o `false` para no guardarlo.               |
+| `afterSubmit`     | —                | `({ payload, req, submission, form }) => …`, después de guardar.     |
+| `path`            | `/submit`        | Ruta del endpoint en la colección de envíos.                         |
+| `labels`          | inglés y español | Etiquetas del admin.                                                 |
+
+Si el sitio corre `payload-audit`, el endpoint va en `reviewedEndpoints` (es público a propósito).
 
 ## Validación
 

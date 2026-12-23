@@ -32,5 +32,22 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "devDependencies": {
+    "@payloadcms/plugin-form-builder": "3.97.0",
+    "graphql": "16.15.0",
+    "payload": "3.97.0"
+  },
+  "peerDependencies": {
+    "@payloadcms/plugin-form-builder": "^3.94.0",
+    "payload": "^3.94.0"
+  },
+  "peerDependenciesMeta": {
+    "@payloadcms/plugin-form-builder": {
+      "optional": true
+    },
+    "payload": {
+      "optional": true
+    }
+  }
 }

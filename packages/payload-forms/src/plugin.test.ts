@@ -1,0 +1,77 @@
+import type { Block, Field } from 'payload'
+import { describe, expect, it } from 'vitest'
+import { secureFormBuilder } from './index.js'
+
+const textBlock: Block = { slug: 'text', fields: [{ name: 'name', type: 'text' }] }
+const messageBlock: Block = { slug: 'message', fields: [] }
+const defaultFields: Field[] = [
+  { name: 'title', type: 'text' },
+  { name: 'fields', type: 'blocks', blocks: [textBlock, messageBlock] },
+]
+const names = (fields: Field[]) => fields.map((f) => ('name' in f ? f.name : undefined))
+const blocksOf = (fields: Field[]) =>
+  (fields.find((f) => 'name' in f && f.name === 'fields') as { blocks: Block[] }).blocks
+
+describe('secureFormBuilder', () => {
+  it('never lets the submissions create be public, even if the site opens it', () => {
+    const config = secureFormBuilder({
+      formSubmissionOverrides: { access: { create: () => true, read: () => true } },
+    })
+    const access = config.formSubmissionOverrides?.access ?? {}
+    expect((access.create as () => boolean)()).toBe(false)
+    expect((access.read as () => boolean)()).toBe(true)
+  })
+
+  it('adds the submit endpoint next to the site ones', () => {
+    const own = { path: '/mine', method: 'get' as const, handler: () => new Response() }
+    const config = secureFormBuilder(
+      { formSubmissionOverrides: { endpoints: [own] } },
+      { path: '/send' },
+    )
+    expect(config.formSubmissionOverrides?.endpoints).toMatchObject([
+      { path: '/mine' },
+      { path: '/send', method: 'post' },
+    ])
+  })
+
+  it('closes forms to the API unless the site decides', () => {
+    const closed = secureFormBuilder().formOverrides?.access?.read as (a: unknown) => boolean
+    expect(closed({ req: { user: null } })).toBe(false)
+    expect(closed({ req: { user: { id: 1 } } })).toBe(true)
+    const open = secureFormBuilder({ formOverrides: { access: { read: () => true } } })
+    const openRead = open.formOverrides?.access?.read as () => boolean
+    expect(openRead()).toBe(true)
+  })
+
+  it('adds requiresConsent and the field extras, without touching the shared blocks', () => {
+    const config = secureFormBuilder({
+      formOverrides: {
+        fields: ({ defaultFields }) => [...defaultFields, { name: 'own', type: 'text' }],
+      },
+    })
+    const fields = config.formOverrides?.fields?.({ defaultFields }) ?? []
+    expect(names(fields)).toEqual(['title', 'fields', 'own', 'requiresConsent'])
+    const [text, message] = blocksOf(fields)
+    expect(names(text?.fields ?? [])).toEqual(['name', 'valueType', 'placeholder', 'autocomplete'])
+    expect(message).toBe(messageBlock)
+    expect(names(textBlock.fields)).toEqual(['name'])
+    // Evaluated again (dev reload): nothing twice.
+    const again = config.formOverrides?.fields?.({ defaultFields: fields }) ?? []
+    expect(names(blocksOf(again)[0]?.fields ?? [])).toEqual(names(text?.fields ?? []))
+    expect(names(again).filter((n) => n === 'requiresConsent')).toHaveLength(1)
+  })
+
+  it('stores consentGiven and consentAt on submissions, read-only', () => {
+    const config = secureFormBuilder()
+    const fields =
+      config.formSubmissionOverrides?.fields?.({
+        defaultFields: [{ name: 'form', type: 'text' }],
+      }) ?? []
+    expect(names(fields)).toEqual(['form', 'consentGiven', 'consentAt'])
+  })
+
+  it('takes the slugs the site set', () => {
+    const config = secureFormBuilder({ formSubmissionOverrides: { slug: 'leads' } })
+    expect(config.formSubmissionOverrides?.slug).toBe('leads')
+  })
+})

@@ -2,9 +2,11 @@
 
 Verificado: 2026-12-23
 
-- Sin peers en esta versión: funciones puras para el servidor y el navegador. El plugin que viene después pedirá `payload` `^3.94.0` y `@payloadcms/plugin-form-builder`.
-- El sitio usa `@payloadcms/plugin-form-builder`. Hasta que llegue el plugin de este paquete, el `create` público de `form-submissions` lo cierra el sitio (`formSubmissionOverrides.access.create`) y envía por una ruta propia que usa estas funciones. `payload-audit` marca ese `create` abierto como crítico.
-- `forms` también conviene cerrarlo a la API (`formOverrides.access.read`): guarda los correos de notificación. La página lee en el servidor lo que necesita.
+- `payload` `^3.94.0` y `@payloadcms/plugin-form-builder` `^3.94.0` (peers opcionales), para `secureFormBuilder`, el endpoint y `getPublicForm`. Las funciones del core no los necesitan.
+- Agregar el plugin necesita una migración: `requiresConsent` en `forms`, `valueType`, `placeholder` y `autocomplete` en los bloques, `consentGiven` y `consentAt` en `form-submissions`.
+- El navegador envía a `POST /api/form-submissions/submit` (ya no al REST de `form-submissions`, que queda cerrado) con `honeypot` y `renderedAt`, y `turnstileToken` si hay Turnstile.
+- Si una página leía `forms` por la API desde el navegador, ahora lo lee en el servidor con `getPublicForm` (o el sitio deja su `read` abierto a propósito).
+- Un limitador de peticiones para `rateLimit` (por ejemplo el de `payload-security`).
 - Turnstile (opcional): un widget en Cloudflare con su site key (pública) y su secret (variable de entorno del sitio, nunca en el repo).
 - Origen del lead (opcional): un middleware del sitio que guarde los `utm_*` del query string en cookies.
 
