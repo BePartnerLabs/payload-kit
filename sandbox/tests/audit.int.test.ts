@@ -1,5 +1,6 @@
 import { type AuditOptions, auditConfig, formatFindings } from '@be-partner-labs/payload-audit'
 import config from '@payload-config'
+import type { SanitizedConfig } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 // What the sandbox exposes on purpose, the way a site declares it in its CI test.
@@ -40,6 +41,36 @@ describe('payload-audit against the sandbox config', () => {
     expect(findings.map((f) => `${f.code} ${f.target}`)).toEqual([
       'public-access pages.read',
       'endpoint-unreviewed submissions:GET /:id/file-url',
+    ])
+  })
+
+  it('audits a customer with a session, without a Payload instance', async () => {
+    const own = [
+      'forms',
+      'form-submissions',
+      'consent-logs',
+      'redirects',
+      'site-texts',
+      'analytics',
+    ]
+    const audit = async (cfg: SanitizedConfig) => {
+      const findings = await auditConfig(cfg, {
+        ...declared,
+        personas: { customer: { user: { id: 'audit', collection: 'customers' } } },
+      })
+      return findings
+        .filter((f) => own.some((slug) => f.target.startsWith(`customer:${slug}.`)))
+        .map((f) => `${f.code} ${f.target}`)
+    }
+    const cfg = await config
+    expect(await audit(cfg)).toEqual([])
+
+    // The same global without `readVersions`: Payload lets any session read its versions.
+    const globals = cfg.globals.map((g) =>
+      g.slug === 'site-texts' ? { ...g, access: { ...g.access, readVersions: undefined } } : g,
+    )
+    expect(await audit({ ...cfg, globals } as SanitizedConfig)).toEqual([
+      'persona-access customer:site-texts.readVersions',
     ])
   })
 

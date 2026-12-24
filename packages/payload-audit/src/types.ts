@@ -3,7 +3,7 @@ import type { Payload } from 'payload'
 /** What an anonymous visitor gets from an access function. */
 export type AccessLevel = 'closed' | 'filtered' | 'open'
 
-export type Operation = 'read' | 'create' | 'update' | 'delete'
+export type Operation = 'read' | 'readVersions' | 'create' | 'update' | 'delete'
 
 /** Public access a site declares on purpose, per collection or global slug. */
 export type PublicAccess = Partial<Record<Operation, 'filtered' | 'open'>>
@@ -84,7 +84,8 @@ export type AuditOptions = {
   mcp?: { expose?: Record<string, McpOperation[]>; tools?: string[] }
   /**
    * A Payload instance, for access functions that query through `req.payload`.
-   * Without it, such a function is reported as `access-error`.
+   * Without it they only get `config` and `collections`, and one that uses
+   * anything else is reported as `access-error`.
    */
   payload?: Payload
 }

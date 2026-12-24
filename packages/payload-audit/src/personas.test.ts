@@ -134,6 +134,62 @@ describe('personas', () => {
     ])
   })
 
+  it('reports versions left to Payload default: any session reads them', async () => {
+    const access = { read: () => true, create: isAdmin, update: isAdmin, delete: isAdmin }
+    const versioned = (readVersions?: unknown) =>
+      ({
+        ...store(lockedRoles),
+        collections: [{ slug: 'products', access: { ...access, readVersions }, versions: {} }],
+        globals: [
+          { slug: 'texts', access: { read: isAdmin, update: isAdmin, readVersions }, versions: {} },
+          { slug: 'plain', access: { read: isAdmin, update: isAdmin } },
+        ],
+      }) as unknown as SanitizedConfig
+    const { user } = options.personas.customer
+    const audit = (cfg: SanitizedConfig, allowed = {}) =>
+      auditConfig(cfg, {
+        public: { products: { read: 'open' } },
+        personas: { customer: { user, allowed } },
+      })
+
+    expect((await audit(versioned())).map((f) => [f.code, f.target, f.severity])).toEqual([
+      ['persona-access', 'customer:products.readVersions', 'high'],
+      ['persona-access', 'customer:texts.readVersions', 'high'],
+    ])
+    expect(await audit(versioned(isAdmin))).toEqual([])
+    const open = { readVersions: 'open' }
+    expect(codes(await audit(versioned(), { products: open, texts: open, plain: open }))).toEqual([
+      'expectation-stale customer:plain.readVersions',
+    ])
+    expect(codes(await audit(versioned(() => true)))).toEqual([
+      'public-access products.readVersions',
+      'public-access texts.readVersions',
+    ])
+  })
+
+  it('gives access functions the config when there is no payload', async () => {
+    type PayloadReq = {
+      req: {
+        user: { collection: string } | null
+        payload: { config: { admin: { user: string } }; collections: Record<string, unknown> }
+      }
+    }
+    const adminOnly = ({ req: { user, payload } }: PayloadReq) =>
+      Boolean(user && payload.collections[user.collection]) &&
+      user?.collection === payload.config.admin.user
+    const access = { read: adminOnly, create: adminOnly, update: adminOnly, delete: adminOnly }
+    const cfg = {
+      ...store(lockedRoles),
+      admin: { user: 'staff' },
+      collections: [{ slug: 'staff', access }],
+    } as unknown as SanitizedConfig
+    const audit = (collection: string) =>
+      auditConfig(cfg, { personas: { someone: { user: { id: '1', collection } } } })
+
+    expect(await audit('customers')).toEqual([])
+    expect(codes(await audit('staff'))).toContain('persona-access someone:staff.read')
+  })
+
   it('accepts extra privileged fields', async () => {
     const findings = await auditConfig(store(lockedRoles), {
       ...options,
