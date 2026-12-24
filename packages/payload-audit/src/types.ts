@@ -26,6 +26,8 @@ export type FindingCode =
   | 'privileged-field-writable'
   | 'mcp-exposure'
   | 'mcp-tool-unreviewed'
+  | 'mcp-access'
+  | 'mcp-unreadable'
 
 export type Finding = {
   code: FindingCode
@@ -46,6 +48,8 @@ export type Persona = {
   context?: Record<string, unknown>
   /** What this persona may do beyond `public`. */
   allowed?: Record<string, PublicAccess>
+  /** Payload 4: this persona may use MCP on purpose. */
+  mcp?: boolean
 }
 
 export type AuditOptions = {
@@ -77,11 +81,23 @@ export type AuditOptions = {
    * anonymous visitor and every persona wherever they can create or update.
    */
   privilegedFields?: string[]
-  /**
-   * What `@payloadcms/plugin-mcp` (3.x) may expose to API keys, checked when its
-   * `payload-mcp-api-keys` collection exists: operations per slug and custom tools.
-   */
-  mcp?: { expose?: Record<string, McpOperation[]>; tools?: string[] }
+  /** What `@payloadcms/plugin-mcp` may expose, checked when the plugin is installed. */
+  mcp?: {
+    /**
+     * Operations per slug. On Payload 3, what API keys may be granted. On Payload 4 it is
+     * only checked when given: every tool is on by default and follows the user's access.
+     */
+    expose?: Record<string, McpOperation[]>
+    /**
+     * Custom tools someone has reviewed. On Payload 4 also `<slug>.<tool>` for the ones of a
+     * collection or global, `prompt:<name>` and `resource:<name>`.
+     */
+    tools?: string[]
+    /** Payload 4: visitors without a session may use MCP on purpose. */
+    anonymous?: boolean
+    /** Payload 4: someone has reviewed the plugin's `overrideGetAuthorizedMCP`. */
+    customAuth?: boolean
+  }
   /**
    * A Payload instance, for access functions that query through `req.payload`.
    * Without it they only get `config` and `collections`, and one that uses

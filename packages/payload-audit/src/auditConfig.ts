@@ -268,11 +268,15 @@ export const auditConfig = async (
   }
 
   findings.push(
-    ...auditMcp(
-      resolved.collections as unknown as EntityLike[],
-      resolved.globals as unknown as EntityLike[],
+    ...(await auditMcp(
+      resolved,
       options.mcp,
-    ),
+      actors.map(({ name, req }) => ({
+        name,
+        req,
+        mcp: Boolean(name ? options.personas?.[name]?.mcp : options.mcp?.anonymous),
+      })),
+    )),
   )
 
   // Custom endpoints: never called (they may have side effects), only inventoried.

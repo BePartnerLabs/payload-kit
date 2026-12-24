@@ -9,5 +9,6 @@ Verificado: 2026-12-24
 
 - Qué contenido es público a propósito (páginas publicadas, media, catálogo) y qué formularios reciben envíos sin sesión.
 - Si los clientes tienen cuenta: qué pueden ver y editar con su sesión, para declararlo como persona.
+- Si el sitio usa MCP: quién lo usa y con qué tools propias. En Payload 4 entra cualquiera con sesión si no se limita.
 - Si algún dato personal se publica a propósito (p. ej. el email de contacto de una persona del equipo).
 - Si alguien consume la API GraphQL; si no, se apaga.

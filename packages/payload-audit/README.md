@@ -40,6 +40,8 @@ it('has no access holes', async () => {
 | `privileged-field-writable` | critical      | El visitante o una persona puede crear o editar un documento y fijar un campo privilegiado (`roles` por defecto): podría darse permisos a sí mismo.                                                                                    |
 | `mcp-exposure`              | critical/high | `@payloadcms/plugin-mcp` permite dar a las API keys una operación no declarada. `delete` es `critical`.                                                                                                                                |
 | `mcp-tool-unreviewed`       | high          | Una tool propia de MCP que nadie revisó.                                                                                                                                                                                               |
+| `mcp-access`                | critical/high | En Payload 4, el visitante o una persona puede usar MCP sin que esté declarado.                                                                                                                                                        |
+| `mcp-unreadable`            | high          | En Payload 4, el plugin de MCP está instalado pero no se pudo revisar.                                                                                                                                                                 |
 | `expectation-stale`         | low           | Lo declarado es más abierto que la config, o el slug ya no existe.                                                                                                                                                                     |
 | `endpoint-review-stale`     | low           | Un endpoint revisado que ya no existe.                                                                                                                                                                                                 |
 
@@ -58,9 +60,9 @@ Los campos sensibles solo se revisan si la colección o sus versiones se pueden 
 | `sensitiveFields`   | Nombres extra de campos sensibles.                                                                                                                                                 |
 | `allowFields`       | Campos sensibles públicos a propósito: `'<slug>.<path>'`, p. ej. `'team.contact.email'`.                                                                                           |
 | `allow`             | `{ graphQL?: true, emptyCsrf?: true }` para lo que el sitio mantiene a propósito.                                                                                                  |
-| `personas`          | Otros visitantes por nombre: `{ user?, query?, context?, allowed? }`. Ver «Personas».                                                                                              |
+| `personas`          | Otros visitantes por nombre: `{ user?, query?, context?, allowed?, mcp? }`. Ver «Personas».                                                                                        |
 | `privilegedFields`  | Campos que solo un admin puede escribir. Default `['roles']`.                                                                                                                      |
-| `mcp`               | `{ expose?: { [slug]: ('find' \| 'create' \| 'update' \| 'delete')[] }, tools?: string[] }`. Ver «MCP».                                                                            |
+| `mcp`               | `{ expose?: { [slug]: ('find' \| 'create' \| 'update' \| 'delete')[] }, tools?: string[], anonymous?: boolean, customAuth?: boolean }`. Ver «MCP».                                 |
 | `payload`           | Una instancia de Payload, para funciones de acceso que consultan `req.payload`. Sin ella solo tienen `config` y `collections`; si usan otra cosa, se reportan como `access-error`. |
 
 ## Personas
@@ -95,7 +97,11 @@ Los campos privilegiados (`roles` por defecto) se revisan para el visitante y ca
 
 ## MCP
 
-Si está `@payloadcms/plugin-mcp` (3.x), se lee su colección `payload-mcp-api-keys`: lo que el plugin deja otorgar a una key por colección y las tools propias. Todo tiene que estar declarado:
+Se revisa si está instalado `@payloadcms/plugin-mcp`. El plugin funciona distinto en cada versión de Payload.
+
+### Payload 3
+
+Se lee la colección `payload-mcp-api-keys`: lo que el plugin deja otorgar a una key por colección y las tools propias. Todo tiene que estar declarado:
 
 ```ts
 mcp: {
@@ -105,6 +111,32 @@ mcp: {
 ```
 
 Es el techo: qué tiene cada key de verdad se elige en el admin y vive en la base. Los endpoints `root:GET /mcp` y `root:POST /mcp` van en `reviewedEndpoints`. Para auditar lo que puede una key, una persona con `user: { id: 'audit', collection: 'payload-mcp-api-keys' }`.
+
+### Payload 4
+
+El plugin ya no tiene keys propias: **entra cualquiera con sesión**, también por OAuth, y casi todas las tools vienen encendidas en todas las colecciones. Las del plugin respetan los permisos de cada usuario. Una tool propia sin `access` queda abierta a cualquiera con sesión.
+
+Si los clientes tienen cuenta, limita el plugin a quien entra al admin:
+
+```ts
+mcpPlugin({ access: ({ permissions }) => Boolean(permissions?.canAccessAdmin) })
+```
+
+La auditoría llama a las funciones `access` del plugin y de cada tool como el visitante y como cada persona. **Declara a un cliente en `personas`**: sin una persona con sesión, no se ve que puede entrar. Lo que sea a propósito se declara:
+
+```ts
+personas: { customer: { user: { id: 'audit', collection: 'customers' }, mcp: true } },
+mcp: {
+  tools: ['refund', 'orders.ship', 'prompt:summary', 'resource:report'], // revisadas
+}
+```
+
+- `tools`: las tools propias por nombre. Las de una colección o un global van con su slug (`orders.ship`), igual que las de cuenta que se encienden a mano (`users.login`). Los prompts y resources llevan `prompt:` y `resource:`.
+- `expose`: opcional. Si se declara, cada operación de cada colección tiene que estar en la lista.
+- `anonymous: true`: el visitante sin sesión puede usar MCP a propósito. Solo puede pasar con `oauth: false`.
+- `customAuth: true`: alguien revisó `overrideGetAuthorizedMCP`, que reemplaza todas estas comprobaciones y no se ejecuta.
+
+Los endpoints del plugin también van en `reviewedEndpoints`: `root:GET /mcp`, `root:POST /mcp` y los de `/mcp/oauth`.
 
 ## Límites
 
