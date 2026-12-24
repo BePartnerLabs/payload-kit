@@ -1,5 +1,6 @@
 import { redirectsPlugin as payloadRedirectsPlugin } from '@payloadcms/plugin-redirects'
 import type { CollectionConfig, Field, Plugin } from 'payload'
+import { adminOnly } from './adminOnly.js'
 import type { NormalizedPath } from './normalizePath.js'
 
 export type RedirectsPluginOptions = {
@@ -16,7 +17,10 @@ export type RedirectsPluginOptions = {
     fromPlaceholder?: string
     typeDescription?: string
   }
-  /** Any other collection override (admin group, access, hooks…), merged last. */
+  /**
+   * Any other collection override (admin group, access, hooks…), merged last. By default
+   * anyone reads the redirects and only who may enter the admin panel changes them.
+   */
   overrides?: Partial<Omit<CollectionConfig, 'fields'>>
 }
 
@@ -68,6 +72,12 @@ export const redirectsPlugin = ({
     },
     overrides: {
       ...overrides,
+      access: {
+        create: adminOnly,
+        update: adminOnly,
+        delete: adminOnly,
+        ...overrides.access,
+      },
       admin: { description: copy.collectionDescription, ...overrides.admin },
       fields: withNormalizedFrom,
     },

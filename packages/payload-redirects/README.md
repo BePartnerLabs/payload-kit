@@ -82,6 +82,8 @@ import { revalidateRedirects } from '@be-partner-labs/payload-redirects/next'
 redirectsPlugin({ …, overrides: { hooks: { afterChange: [revalidateRedirects()] } } })
 ```
 
+La lectura de la colección es pública. Crear, editar y borrar es solo para quien puede entrar al admin (tener sesión no basta: en una tienda los compradores también la tienen), salvo que el sitio lo cambie en `overrides.access`.
+
 En migraciones y scripts, pasar `context: { disableRevalidate: true }` al escribir redirects.
 
 ## Extender
