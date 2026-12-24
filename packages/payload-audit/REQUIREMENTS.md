@@ -2,7 +2,7 @@
 
 Verificado: 2026-12-24
 
-- `payload` `^3.94.0` (peer; solo tipos). Sin migraciones ni cambios en la config: es una función para un test.
+- `payload` `^3.94.0 || ^4.0.0-beta.15` (peer; solo tipos). Sin migraciones ni cambios en la config: es una función para un test.
 - Un test que importe la config del sitio (`@payload-config`), como los de integración. Corre sin base de datos, salvo que alguna función de acceso use de `req.payload` algo más que `config` y `collections`: en ese caso, pasar `{ payload }` de un `getPayload` de test.
 
 ## Qué preguntarle al cliente

@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { createLocalReq, getPayload, type Payload } from 'payload'
+import { getPayload, type Payload, type PayloadRequest } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { consent } from '../src/consent'
 
@@ -19,11 +19,13 @@ const record = async (body: unknown, ip = '203.0.113.1') => {
     ? endpoint.find((e) => e.path === '/record')?.handler
     : undefined
   if (!handler) throw new Error('no /record endpoint')
-  const req = await createLocalReq({}, payload)
-  Object.assign(req, {
+  const req = {
+    payload,
+    user: null,
+    context: {},
     headers: new Headers({ 'x-forwarded-for': ip }),
     json: async () => (typeof body === 'string' ? JSON.parse(body) : body),
-  })
+  } as unknown as PayloadRequest
   const res = await handler(req)
   return { status: res.status, body: (await res.json()) as Record<string, unknown> }
 }
@@ -38,6 +40,7 @@ describe('payload-consent in a real Payload', () => {
     expect(Object.keys(res.body)).toEqual(['id'])
 
     const { docs } = await payload.find({
+      overrideAccess: true,
       collection: 'consent-logs',
       where: { consentId: { equals: 'decision-1' } },
     })
@@ -57,7 +60,11 @@ describe('payload-consent in a real Payload', () => {
   it('bounds what an anonymous caller can store', async () => {
     const res = await record({ consentId: 'x'.repeat(500), policyVersion: 'v'.repeat(500) })
     expect(res.status).toBe(201)
-    const doc = await payload.findByID({ collection: 'consent-logs', id: res.body.id as number })
+    const doc = await payload.findByID({
+      overrideAccess: true,
+      collection: 'consent-logs',
+      id: res.body.id as number,
+    })
     expect(doc.consentId).toHaveLength(128)
     expect(doc.policyVersion).toHaveLength(128)
   })

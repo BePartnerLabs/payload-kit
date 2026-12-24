@@ -22,7 +22,7 @@ describe('payload-proposals in a real Payload', () => {
   it('accepts a real admin session and refuses a forged or missing one', async () => {
     const email = 'proposals-reviewer@example.com'
     const password = 'sandbox-only-password'
-    await payload.create({ collection: 'users', data: { email, password } })
+    await payload.create({ overrideAccess: true, collection: 'users', data: { email, password } })
     const { token } = await payload.login({ collection: 'users', data: { email, password } })
 
     expect(await verifyProposalSession(payload, cookie(token ?? ''))).toBe(true)

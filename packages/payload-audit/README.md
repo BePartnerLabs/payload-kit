@@ -45,7 +45,7 @@ it('has no access holes', async () => {
 
 Cada acceso queda en uno de tres niveles: `closed` (`false`), `filtered` (devuelve una query, p. ej. `{ _status: { equals: 'published' } }`) y `open` (`true` o una query vacía). Lo no declarado se espera `closed`. Colecciones: `read`, `readVersions`, `create`, `update`, `delete`. Globals: `read`, `readVersions`, `update`. También se auditan las colecciones que agregan los plugins y las internas de Payload.
 
-`readVersions` cuenta solo con `versions` activado. **Si no se define, Payload deja leer las versiones, con los borradores sin publicar, a cualquiera con sesión**, aunque `read` esté cerrado o filtrado. Si los clientes tienen cuenta, declara una persona con sesión (ver «Personas»): sin ella solo se audita al visitante sin sesión y esto no aparece.
+`readVersions` cuenta solo con `versions` activado. **Si no se define, Payload deja leer las versiones, con los borradores sin publicar, a cualquiera con sesión**, aunque `read` esté cerrado o filtrado. Eso es en Payload 3; en Payload 4 las versiones vienen activadas y, sin `readVersions`, las lee quien pueda leer el documento. Si los clientes tienen cuenta, declara una persona con sesión (ver «Personas»): sin ella solo se audita al visitante sin sesión y esto no aparece.
 
 Los campos sensibles solo se revisan si la colección o sus versiones se pueden leer. Un campo `hidden` o con `access.read` cerrado (propio o de su group) no cuenta.
 
@@ -111,6 +111,6 @@ Es el techo: qué tiene cada key de verdad se elige en el admin y vive en la bas
 - **Los endpoints propios no se ejecutan** (pueden tener efectos, como un resync): solo se listan. Revisarlos es de una persona. Un endpoint propio en la misma ruta que uno de Payload (p. ej. `GET /:id`) no se detecta.
 - **Accesos que dependen de `req.query` o del contexto** solo se evalúan con lo que declare una persona (`query`, `context`).
 - **Fuera de alcance:** route handlers de Next (`app/**/route.ts`) y llamadas a la Local API con `overrideAccess: true`. Esos van con sus propios tests.
-- Las rutas por defecto de Payload son las de 3.x.
+- Las rutas por defecto de Payload son las de 3.x y 4.0.0-beta.15.
 
 `formatFindings(findings)` da una línea por hallazgo, para el mensaje del test o un log de CI.

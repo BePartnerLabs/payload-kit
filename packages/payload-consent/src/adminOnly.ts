@@ -9,5 +9,7 @@ export const adminOnly: Access = async ({ req }) => {
   const { user, payload } = req
   if (!user) return false
   const admin = payload.collections[user.collection]?.config.access.admin
-  return admin ? Boolean(await admin({ req })) : user.collection === payload.config.admin.user
+  // Payload 4 also passes the collection's slug; in 3 it is ignored.
+  const args = { req, slug: user.collection }
+  return admin ? Boolean(await admin(args)) : user.collection === payload.config.admin.user
 }

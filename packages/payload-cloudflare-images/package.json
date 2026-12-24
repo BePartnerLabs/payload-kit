@@ -44,7 +44,7 @@
     "payload": "3.97.0"
   },
   "peerDependencies": {
-    "payload": "^3.94.0"
+    "payload": "^3.94.0 || ^4.0.0-beta.15"
   },
   "peerDependenciesMeta": {
     "payload": {

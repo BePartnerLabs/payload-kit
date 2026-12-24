@@ -29,6 +29,7 @@ describe('payload-redirects in a real Payload', () => {
 
   it('stores from normalized and defaults to 301', async () => {
     const redirect = await payload.create({
+      overrideAccess: true,
       collection: 'redirects',
       // `type` is omitted on purpose to check its default; the schema marks it required.
       data: {
@@ -43,10 +44,12 @@ describe('payload-redirects in a real Payload', () => {
 
   it('builds the lookup table, resolving references and skipping live pages', async () => {
     const about = await payload.create({
+      overrideAccess: true,
       collection: 'pages',
       data: { title: 'About', slug: 'about' },
     })
     await payload.create({
+      overrideAccess: true,
       collection: 'redirects',
       data: {
         from: '/about-us',
@@ -55,6 +58,7 @@ describe('payload-redirects in a real Payload', () => {
       },
     })
     await payload.create({
+      overrideAccess: true,
       collection: 'redirects',
       data: { from: '/about', type: '301', to: { type: 'custom', url: '/elsewhere' } },
     })
@@ -70,13 +74,19 @@ describe('payload-redirects in a real Payload', () => {
   })
 
   it('skips the live pages of several collections, each with its own path', async () => {
-    await payload.create({ collection: 'pages', data: { title: 'Team', slug: 'team' } })
     await payload.create({
+      overrideAccess: true,
+      collection: 'pages',
+      data: { title: 'Team', slug: 'team' },
+    })
+    await payload.create({
+      overrideAccess: true,
       collection: 'forms',
       data: { title: 'survey', confirmationType: 'redirect', redirect: { url: '/' } },
     })
     for (const from of ['/team', '/forms/survey', '/survey']) {
       await payload.create({
+        overrideAccess: true,
         collection: 'redirects',
         data: { from, type: '301', to: { type: 'custom', url: '/elsewhere' } },
       })

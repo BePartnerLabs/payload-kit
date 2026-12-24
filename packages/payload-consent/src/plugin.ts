@@ -77,6 +77,8 @@ export const consentPlugin =
         description:
           'Proof of each cookie decision. No personal data: the id matches the one in the visitor’s cookie.',
       },
+      // A record never changes. Payload 4 would keep a second copy of each one by default.
+      versions: false,
       ...overrides,
       access: {
         read: adminOnly,

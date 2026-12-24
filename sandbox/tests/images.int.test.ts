@@ -22,11 +22,13 @@ afterAll(async () => {
 describe('payload-cloudflare-images with a real Payload upload', () => {
   it('crops around the focal point the editor saved', async () => {
     const created = await payload.create({
+      overrideAccess: true,
       collection: 'media',
       data: { alt: 'pixel' },
       file: { data: PNG, mimetype: 'image/png', name: 'pixel.png', size: PNG.length },
     })
     const media = await payload.update({
+      overrideAccess: true,
       collection: 'media',
       id: created.id,
       data: { focalX: 30, focalY: 60 },
@@ -50,6 +52,7 @@ describe('payload-cloudflare-images with a real Payload upload', () => {
 
   it('a relation that was not populated gives no URL', async () => {
     const other = await payload.create({
+      overrideAccess: true,
       collection: 'media',
       data: {},
       file: { data: PNG, mimetype: 'image/png', name: 'other.png', size: PNG.length },

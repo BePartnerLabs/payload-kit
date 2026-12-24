@@ -74,6 +74,9 @@ export const redirectsPlugin = ({
       ...overrides,
       access: {
         create: adminOnly,
+        // Reading redirects is public; their history is not. Payload 4 keeps versions by
+        // default and would open them to whoever reads the document.
+        readVersions: adminOnly,
         update: adminOnly,
         delete: adminOnly,
         ...overrides.access,

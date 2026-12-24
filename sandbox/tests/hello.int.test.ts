@@ -15,6 +15,7 @@ afterAll(async () => {
 describe('payload-hello in a real Payload', () => {
   it('adds the hello field with its default value', async () => {
     const page = await payload.create({
+      overrideAccess: true,
       collection: 'pages',
       data: { title: 'Home', slug: 'home' },
     })

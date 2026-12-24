@@ -43,6 +43,8 @@ const getLivePaths = async (
     const { docs } = await payload.find({
       collection: slug,
       depth: 0,
+      // Explicit: Payload 4 applies access rules by default. Only paths come out of here.
+      overrideAccess: true,
       limit: 0,
       pagination: false,
       // Only what pathOf reads: a full page (layout, blocks) per locale is heavy.
@@ -68,6 +70,7 @@ export const getRedirectEntries = async (
     payload.find({
       collection: redirectsCollection as CollectionSlug,
       depth: 1,
+      overrideAccess: true,
       limit: 0,
       pagination: false,
     }),

@@ -101,7 +101,12 @@ export function withAdminExtras(block: Block, labels: FormsAdminLabels): Block {
 export function addAdminExtras(fields: Field[], labels: FormsAdminLabels): Field[] {
   return fields.map((field) =>
     field.type === 'blocks' && 'name' in field && field.name === 'fields'
-      ? { ...field, blocks: field.blocks.map((block) => withAdminExtras(block, labels)) }
+      ? {
+          ...field,
+          blocks: field.blocks.map((block) =>
+            typeof block === 'string' ? block : withAdminExtras(block, labels),
+          ),
+        }
       : field,
   )
 }

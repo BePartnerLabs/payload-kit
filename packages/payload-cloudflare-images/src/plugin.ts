@@ -43,7 +43,9 @@ export const imagesPlugin =
         )
       }
       const options = upload === true ? {} : upload
-      if (options.imageSizes?.length) {
+      // Payload 4 has no `imageSizes` in the type, and refuses it at startup.
+      const imageSizes = 'imageSizes' in options ? options.imageSizes : undefined
+      if (Array.isArray(imageSizes) && imageSizes.length > 0) {
         throw new Error(
           `[payload-cloudflare-images] "${collection.slug}" declares imageSizes: remove them (Cloudflare makes the sizes; it needs a migration) or leave the collection out of the plugin`,
         )

@@ -2,7 +2,7 @@
 
 Verificado: 2026-12-24
 
-- Payload `^3.94.0` y `@payloadcms/plugin-redirects` `^3.94.0` (peer dependencies: el sitio los instala).
+- Payload `^3.94.0 || ^4.0.0-beta.15` y `@payloadcms/plugin-redirects` `^3.94.0 || ^4.0.0-beta.15` (peer dependencies: el sitio los instala).
 - La colección `redirects` es nueva en un sitio que no la tenía: generar y correr la migración.
 - En un sitio que ya tenía redirects con `from` sin normalizar, normalizarlos con una migración de datos antes de activar el lookup (si no, esos registros no hacen match).
 - Si las páginas tienen slug localizado, pasar `locales` en `livePages`.
