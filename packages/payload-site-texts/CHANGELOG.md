@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-site-texts
 
+## 0.13.0
+
+### Minor Changes
+
+- 6a81ef7: By default only who may enter the admin panel can read or edit the site texts and their versions, not any logged-in user. `access` and `overrides.access` still win.
+
 ## 0.12.2
 
 ### Patch Changes
