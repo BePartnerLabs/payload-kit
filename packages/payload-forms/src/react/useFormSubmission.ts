@@ -13,6 +13,9 @@ export type SubmissionError =
   | 'unknownForm'
   | 'invalidBody'
   | 'notStored'
+  | 'attachmentsDisabled'
+  | 'attachmentsNotPrivate'
+  | 'fileNotStored'
   | 'network'
 
 export interface TurnstileHandle {
@@ -30,6 +33,11 @@ export interface UseFormSubmissionOptions {
   /** From `useTurnstile`, when the site uses it. The token is single-use: it's reset after each attempt. */
   turnstile?: TurnstileHandle
   fetch?: typeof fetch
+  /**
+   * Times to send again when the network fails (not when the server answers
+   * an error), keeping when the form was shown. Default: 1.
+   */
+  retries?: number
 }
 
 export type SubmitResult =
@@ -66,16 +74,53 @@ export interface HoneypotProps {
  */
 export const RESERVED_INPUTS: readonly string[] = [HONEYPOT_NAME, 'cf-turnstile-response']
 
-const toEntries = (
-  values: Record<string, unknown> | readonly SubmissionEntry[],
-): SubmissionEntry[] =>
-  (Array.isArray(values)
+const isFile = (value: unknown): value is File =>
+  typeof File !== 'undefined' && value instanceof File
+
+/** Fields and files apart: files go as multipart parts, named after their field. */
+const split = (values: Record<string, unknown> | readonly SubmissionEntry[]) => {
+  const raw: SubmissionEntry[] = Array.isArray(values)
     ? [...(values as SubmissionEntry[])]
-    : Object.entries(values).map(([field, value]) => ({
-        field,
-        value: Array.isArray(value) ? value.join(', ') : value,
-      }))
-  ).filter((entry) => !RESERVED_INPUTS.includes(entry.field))
+    : Object.entries(values).map(([field, value]) => ({ field, value }))
+  const data: SubmissionEntry[] = []
+  const files: [string, File][] = []
+  for (const { field, value } of raw) {
+    if (RESERVED_INPUTS.includes(field)) continue
+    const list = Array.isArray(value) ? value : [value]
+    if (list.length > 0 && list.every(isFile)) {
+      // A file input left empty still sends a nameless, empty file.
+      for (const upload of list) if (upload.size || upload.name) files.push([field, upload])
+      continue
+    }
+    data.push({ field, value: Array.isArray(value) ? value.join(', ') : value })
+  }
+  return { data, files }
+}
+
+interface Reply {
+  status: number
+  body: { id?: number | string; error?: SubmissionError; issues?: ValidationIssue[] }
+}
+
+/** fetch can't report upload progress; XMLHttpRequest can. */
+function sendWithProgress(url: string, body: FormData, onProgress: (percent: number) => void) {
+  return new Promise<Reply>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', url)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onload = () => {
+      let parsed: Reply['body'] = {}
+      try {
+        parsed = JSON.parse(xhr.responseText) as Reply['body']
+      } catch {}
+      resolve({ status: xhr.status, body: parsed })
+    }
+    xhr.onerror = () => reject(new TypeError('network'))
+    xhr.send(body)
+  })
+}
 
 /**
  * Sends a form to the payload-forms endpoint with what tells a person from a
@@ -87,6 +132,7 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
   const [status, setStatus] = useState<SubmissionStatus>('idle')
   const [error, setError] = useState<SubmissionError | undefined>()
   const [issues, setIssues] = useState<ValidationIssue[]>([])
+  const [progress, setProgress] = useState<number | undefined>()
   const honeypot = useRef<HTMLInputElement | null>(null)
   const renderedAt = useRef<number | undefined>(undefined)
   const latest = useRef(options)
@@ -99,7 +145,7 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
 
   const submit = useCallback(
     async (values: Record<string, unknown> | readonly SubmissionEntry[]): Promise<SubmitResult> => {
-      const { form, endpoint, locale, turnstile, fetch: doFetch } = latest.current
+      const { form, endpoint, locale, turnstile, fetch: doFetch, retries = 1 } = latest.current
       const base = endpoint ?? '/api/form-submissions/submit'
       const url = locale
         ? `${base}${base.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`
@@ -114,30 +160,50 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
         return { ok: false, error: code, issues: found }
       }
       try {
-        const response = await (doFetch ?? fetch)(url, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({
-            form,
-            submissionData: toEntries(values),
-            honeypot: honeypot.current?.value ?? '',
-            renderedAt: renderedAt.current,
-            turnstileToken: turnstile?.token,
-          }),
-        })
-        const body = (await response.json().catch(() => ({}))) as {
-          id?: number | string
-          error?: SubmissionError
-          issues?: ValidationIssue[]
+        const { data, files } = split(values)
+        const envelope = {
+          form,
+          submissionData: data,
+          honeypot: honeypot.current?.value ?? '',
+          renderedAt: renderedAt.current,
+          turnstileToken: turnstile?.token,
         }
-        if (response.ok) {
+        const send = async (): Promise<Reply> => {
+          if (files.length > 0) {
+            // Multipart: the same envelope as JSON in `_payload`, one part per file.
+            const body = new FormData()
+            body.append('_payload', JSON.stringify(envelope))
+            for (const [field, upload] of files) body.append(field, upload, upload.name)
+            setProgress(0)
+            return sendWithProgress(url, body, setProgress)
+          }
+          const response = await (doFetch ?? fetch)(url, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(envelope),
+          })
+          return {
+            status: response.status,
+            body: (await response.json().catch(() => ({}))) as Reply['body'],
+          }
+        }
+        let reply: Reply | undefined
+        for (let attempt = 0; !reply; attempt++) {
+          try {
+            reply = await send()
+          } catch (error) {
+            // All or nothing: a cut request stored nothing, so it's sent whole again.
+            if (attempt >= retries) throw error
+          }
+        }
+        if (reply.status >= 200 && reply.status < 300) {
           setStatus('done')
-          return { ok: true, id: body.id }
+          return { ok: true, id: reply.body.id }
         }
         return fail(
-          body.error ?? (response.status === 429 ? 'rateLimited' : 'notStored'),
-          body.issues,
+          reply.body.error ?? (reply.status === 429 ? 'rateLimited' : 'notStored'),
+          reply.body.issues,
         )
       } catch {
         return fail('network')
@@ -154,6 +220,7 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
     setStatus('idle')
     setError(undefined)
     setIssues([])
+    setProgress(undefined)
   }, [])
 
   const honeypotProps: HoneypotProps = {
@@ -173,6 +240,8 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
     error,
     /** Per field, from the server's validation. */
     issues,
+    /** Upload progress (0-100) while files are sent; undefined without files. */
+    progress,
     /** The code of one field, or undefined. */
     issueFor: (field: string) => issues.find((issue) => issue.field === field)?.code,
     honeypotProps,

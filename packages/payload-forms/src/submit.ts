@@ -1,11 +1,13 @@
 import type { Payload, PayloadRequest } from 'payload'
 import { inspectEnvelope, verifyTurnstile } from './antibot.js'
+import { DEFAULT_ATTACHMENT_TYPES, matchesMimeType, sniffMimeType } from './files.js'
 import { type LeadOriginOptions, leadOrigin } from './leadOrigin.js'
 import { normalizeSubmission } from './normalize.js'
 import {
   type FieldSpec,
   isChecked,
   type SubmissionEntry,
+  type ValidationIssue,
   type ValidationLimits,
   validateSubmission,
 } from './validation.js'
@@ -42,7 +44,30 @@ export interface SubmitOptions {
   leadOrigin?: LeadOriginOptions | false
   /** After the submission is stored. An error here is logged and never undoes it. */
   afterSubmit?: AfterSubmit[]
+  /**
+   * Files in the Form Builder's `upload` fields. Off by default: a request
+   * with files is refused (`attachmentsDisabled`). `true` takes the defaults.
+   */
+  attachments?: AttachmentOptions | boolean
 }
+
+export interface AttachmentOptions {
+  /** Per file. The field's own `maxFileSize` can lower it. Default: 10 MB. */
+  maxBytes?: number
+  /** Per submission. Default: 5. */
+  maxFiles?: number
+  /** Real types (by the bytes) accepted. The field's `mimeTypes` can narrow them. Default: JPEG, PNG, WEBP, HEIC and PDF. */
+  allowedTypes?: readonly string[]
+}
+
+interface PreparedFile {
+  field: string
+  name: string
+  type: string
+  bytes: Uint8Array
+}
+
+type NodeBuffer = { from(bytes: Uint8Array): Uint8Array }
 
 interface Body {
   form?: unknown
@@ -87,17 +112,69 @@ const entries = (value: unknown): SubmissionEntry[] | undefined => {
  * can walk around these checks), then the site's `afterSubmit`.
  * Answers `{ ok: true, id }`; never the stored document.
  */
+/** Can an anonymous visitor read this collection? Asked once per collection. */
+async function isPrivate(payload: Payload, slug: string, cache: Map<string, boolean>) {
+  const known = cache.get(slug)
+  if (known !== undefined) return known
+  const read = payload.collections[slug as 'forms']?.config.access?.read
+  let result: unknown = true
+  if (payload.collections[slug as 'forms']) {
+    try {
+      // No read access defined: Payload's default, logged-in users only.
+      result = read
+        ? await read({ req: { user: null, payload, headers: new Headers() } } as never)
+        : false
+    } catch {
+      // It fails for an anonymous visitor, so it can't read either.
+      result = false
+    }
+  }
+  // A where-query is a public read of some documents: not private.
+  const isPrivateCollection = !result
+  cache.set(slug, isPrivateCollection)
+  return isPrivateCollection
+}
+
 export function createSubmitHandler(options: SubmitOptions) {
+  const privacy = new Map<string, boolean>()
   return async (req: PayloadRequest): Promise<Response> => {
     const { payload } = req
     if (options.rateLimit && (await options.rateLimit(req))) {
       return json({ error: 'rateLimited' }, 429)
     }
+    const attachments = options.attachments === true ? {} : options.attachments || undefined
+    const maxBytes = attachments?.maxBytes ?? 10 * 1024 * 1024
+    const maxFiles = attachments?.maxFiles ?? 5
+    const files = new Map<string, File[]>()
     let body: Body
-    try {
-      body = ((await req.json?.()) ?? {}) as Body
-    } catch {
-      return json({ error: 'invalidBody' }, 400)
+    if ((req.headers.get('content-type') ?? '').includes('multipart/form-data')) {
+      if (!attachments) return json({ error: 'attachmentsDisabled' }, 400)
+      // Refused before reading it: the whole body is read into memory.
+      const length = Number(req.headers.get('content-length') ?? 0)
+      if (length > maxBytes * maxFiles + 1024 * 1024) return json({ error: 'fileTooLarge' }, 413)
+      try {
+        const formData = (await (req as { formData?: () => Promise<FormData> }).formData?.()) as
+          | FormData
+          | undefined
+        if (!formData) return json({ error: 'invalidBody' }, 400)
+        const raw = formData.get('_payload')
+        body = JSON.parse(typeof raw === 'string' ? raw : 'null') as Body
+        for (const [name, value] of formData.entries()) {
+          // A file input left empty still sends a nameless, empty file.
+          if (name === '_payload' || typeof value === 'string' || (!value.size && !value.name)) {
+            continue
+          }
+          files.set(name, [...(files.get(name) ?? []), value])
+        }
+      } catch {
+        return json({ error: 'invalidBody' }, 400)
+      }
+    } else {
+      try {
+        body = ((await req.json?.()) ?? {}) as Body
+      } catch {
+        return json({ error: 'invalidBody' }, 400)
+      }
     }
     if (!body || typeof body !== 'object') return json({ error: 'invalidBody' }, 400)
 
@@ -144,8 +221,103 @@ export function createSubmitHandler(options: SubmitOptions) {
       ...(form.fields ?? []),
       ...(requiresConsent ? [{ blockType: 'checkbox', name: CONSENT_FIELD, required: true }] : []),
     ]
-    const issues = validateSubmission(fields, data, options.limits)
+    const uploads = new Map(
+      fields
+        .filter((field) => field.blockType === 'upload' && field.name)
+        .map((field) => [field.name as string, field]),
+    )
+    const issues: ValidationIssue[] = []
+    // An upload field's value in submissionData would be taken by the Form
+    // Builder as the id of a file already stored: anyone's.
+    for (const entry of data) {
+      if (uploads.has(entry.field)) issues.push({ field: entry.field, code: 'unknownField' })
+    }
+    issues.push(
+      ...validateSubmission(
+        fields,
+        [
+          ...data.filter((entry) => !uploads.has(entry.field)),
+          ...[...files.keys()]
+            .filter((field) => uploads.has(field))
+            .map((field) => ({ field, value: 'file' })),
+        ],
+        options.limits,
+      ),
+    )
+    const prepared: PreparedFile[] = []
+    let count = 0
+    for (const [field, list] of files) {
+      const spec = uploads.get(field)
+      if (!spec) {
+        issues.push({ field, code: 'unknownField' })
+        continue
+      }
+      count += list.length
+      if (count > maxFiles || (!spec.multiple && list.length > 1)) {
+        issues.push({ field, code: 'tooManyFiles' })
+        continue
+      }
+      const limit = Math.min(maxBytes, spec.maxFileSize || Number.POSITIVE_INFINITY)
+      const allowed = attachments?.allowedTypes ?? DEFAULT_ATTACHMENT_TYPES
+      const declared = (spec.mimeTypes ?? []).map((entry) => entry.mimeType).filter(Boolean)
+      for (const upload of list) {
+        if (upload.size > limit) {
+          issues.push({ field, code: 'fileTooLarge' })
+          break
+        }
+        const bytes = new Uint8Array(await upload.arrayBuffer())
+        const type = sniffMimeType(bytes)
+        if (
+          !type ||
+          !allowed.includes(type) ||
+          (declared.length > 0 && !matchesMimeType(type, declared))
+        ) {
+          issues.push({ field, code: 'fileType' })
+          break
+        }
+        prepared.push({ field, name: upload.name || field, type, bytes })
+      }
+    }
     if (issues.length > 0) return json({ error: 'invalid', issues }, 400)
+
+    // Where the Form Builder will store them has to be private: a lead's files
+    // are personal data. Checked as an anonymous visitor would be.
+    for (const slug of new Set(
+      prepared.map((entry) => uploads.get(entry.field)?.uploadCollection ?? ''),
+    )) {
+      if (!(await isPrivate(payload, slug, privacy))) {
+        payload.logger.error(
+          `[payload-forms] refused to store attachments in "${slug}": anonymous visitors can read it`,
+        )
+        return json({ error: 'attachmentsNotPrivate' }, 500)
+      }
+    }
+    let uploadReq: Record<string, unknown> | undefined
+    if (prepared.length > 0) {
+      const NodeBuffer = (globalThis as { Buffer?: NodeBuffer }).Buffer
+      if (!NodeBuffer) return json({ error: 'fileNotStored' }, 503)
+      const byField: Record<string, unknown[]> = {}
+      for (const entry of prepared) {
+        // What the Form Builder's upload hook reads from req.files, with the real type.
+        byField[entry.field] = [
+          ...(byField[entry.field] ?? []),
+          {
+            name: entry.name,
+            data: NodeBuffer.from(entry.bytes),
+            mimetype: entry.type,
+            size: entry.bytes.byteLength,
+          },
+        ]
+      }
+      uploadReq = {
+        files: Object.fromEntries(
+          Object.entries(byField).map(([field, list]) => [
+            field,
+            list.length === 1 ? list[0] : list,
+          ]),
+        ),
+      }
+    }
 
     const consent = data.find((entry) => entry.field === CONSENT_FIELD)
     const stored = normalizeSubmission(fields, data).filter(
@@ -172,10 +344,14 @@ export function createSubmitHandler(options: SubmitOptions) {
         ...(locale ? { locale: locale as never } : {}),
         // Its own request, so its own transaction, committed before create
         // returns: afterSubmit (a CRM sync) never runs inside it and can't undo the lead.
+        // A fresh one, not the visitor's: it only carries the files.
+        ...(uploadReq ? { req: uploadReq as never } : {}),
       })) as SubmittedEvent['submission']
     } catch (err) {
       payload.logger.error({ err }, '[payload-forms] could not store a submission')
-      return json({ error: 'notStored' }, 500)
+      return prepared.length > 0
+        ? json({ error: 'fileNotStored' }, 503)
+        : json({ error: 'notStored' }, 500)
     }
 
     for (const hook of options.afterSubmit ?? []) {
@@ -242,6 +418,7 @@ export function createSubmitRoute(options: SubmitRouteOptions) {
       headers: request.headers,
       url: request.url,
       json: () => request.json(),
+      formData: () => request.formData(),
     } as unknown as PayloadRequest
     return endpoint.handler(req)
   }

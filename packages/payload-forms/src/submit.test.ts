@@ -65,3 +65,122 @@ describe('the submission keeps the visitor locale (the Form Builder e-mails are 
     expect(create.mock.calls[0]?.[0]).not.toHaveProperty('locale')
   })
 })
+
+const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
+const uploadForm = (uploadCollection: string, extra: Record<string, unknown> = {}) => ({
+  id: 2,
+  fields: [
+    { blockType: 'email', name: 'email', required: true },
+    { blockType: 'upload', name: 'photo', uploadCollection, ...extra },
+  ],
+})
+
+const withFiles = (formDoc: unknown, attachments: boolean) => {
+  const create = vi.fn(async (_args: Record<string, unknown>) => ({ id: 9 }))
+  const handler = createSubmitHandler({
+    formsSlug: 'forms',
+    submissionsSlug: 'form-submissions',
+    attachments,
+  })
+  const payload = {
+    findByID: vi.fn(async () => formDoc),
+    create,
+    logger: { warn: vi.fn(), error: vi.fn() },
+    collections: {
+      'form-submissions': { config: { endpoints: [{ path: '/submit', method: 'post', handler }] } },
+      'private-files': {
+        config: { access: { read: ({ req }: { req: { user: unknown } }) => Boolean(req.user) } },
+      },
+      'public-files': { config: { access: { read: () => true } } },
+    },
+  } as unknown as Payload
+  return { create, POST: createSubmitRoute({ payload }) }
+}
+
+const multipart = (
+  files: [string, Uint8Array, string][],
+  data = [{ field: 'email', value: 'ana@example.cl' }],
+) => {
+  const form = new FormData()
+  form.append(
+    '_payload',
+    JSON.stringify({ form: 2, renderedAt: Date.now() - 10_000, submissionData: data }),
+  )
+  for (const [field, content, name] of files)
+    form.append(field, new File([content as BlobPart], name))
+  return new Request('https://www.example.com/forms/submit', { method: 'POST', body: form })
+}
+
+describe('attachments', () => {
+  it('off by default: a request with files is refused, nothing stored', async () => {
+    const { create, POST } = withFiles(uploadForm('private-files'), false)
+    const res = await POST(multipart([['photo', png, 'a.png']]))
+    expect([res.status, await res.json()]).toEqual([400, { error: 'attachmentsDisabled' }])
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('hands the files to the Form Builder with their real type, in a fresh request', async () => {
+    const { create, POST } = withFiles(uploadForm('private-files'), true)
+    const res = await POST(multipart([['photo', png, 'photo.jpg']]))
+    expect(res.status).toBe(201)
+    const args = create.mock.calls[0]?.[0] as {
+      req: { files: Record<string, { mimetype: string; name: string; size: number }> }
+      data: { submissionData: { field: string }[] }
+    }
+    expect(args.req.files.photo).toMatchObject({
+      name: 'photo.jpg',
+      mimetype: 'image/png',
+      size: 12,
+    })
+    expect(args.data.submissionData.map((entry) => entry.field)).not.toContain('photo')
+  })
+
+  it('refuses by the bytes, by count and by size, before storing anything', async () => {
+    const { create, POST } = withFiles(uploadForm('private-files', { maxFileSize: 10 }), true)
+    const fake = new TextEncoder().encode('<html>not a photo</html>')
+    let res = await POST(multipart([['photo', fake, 'photo.png']]))
+    expect((await res.json()).issues).toEqual([{ field: 'photo', code: 'fileTooLarge' }])
+    res = await POST(
+      multipart([
+        ['photo', png.slice(0, 8), 'a.png'],
+        ['photo', png.slice(0, 8), 'b.png'],
+      ]),
+    )
+    expect((await res.json()).issues).toEqual([{ field: 'photo', code: 'tooManyFiles' }])
+    res = await POST(multipart([['photo', fake.slice(0, 8), 'photo.png']]))
+    expect((await res.json()).issues).toEqual([{ field: 'photo', code: 'fileType' }])
+    res = await POST(multipart([['other', png.slice(0, 8), 'a.png']]))
+    expect((await res.json()).issues).toEqual([{ field: 'other', code: 'unknownField' }])
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it("a field's mimeTypes narrow the accepted types", async () => {
+    const { POST } = withFiles(
+      uploadForm('private-files', { mimeTypes: [{ mimeType: 'application/pdf' }] }),
+      true,
+    )
+    const res = await POST(multipart([['photo', png, 'a.png']]))
+    expect((await res.json()).issues).toEqual([{ field: 'photo', code: 'fileType' }])
+  })
+
+  it('an upload field in submissionData (an id of a stored file) is refused', async () => {
+    const { POST } = withFiles(uploadForm('private-files'), true)
+    const res = await POST(
+      multipart(
+        [],
+        [
+          { field: 'email', value: 'ana@example.cl' },
+          { field: 'photo', value: '1' },
+        ],
+      ),
+    )
+    expect((await res.json()).issues).toEqual([{ field: 'photo', code: 'unknownField' }])
+  })
+
+  it('never stores files where an anonymous visitor can read them', async () => {
+    const { create, POST } = withFiles(uploadForm('public-files'), true)
+    const res = await POST(multipart([['photo', png, 'a.png']]))
+    expect([res.status, await res.json()]).toEqual([500, { error: 'attachmentsNotPrivate' }])
+    expect(create).not.toHaveBeenCalled()
+  })
+})

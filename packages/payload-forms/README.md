@@ -59,6 +59,38 @@ En el navegador: `useFormSubmission({ form, endpoint: '/forms/submit' })`.
 
 **Idioma de los correos.** El form-builder manda los correos en el idioma del envío. Pasa `useFormSubmission({ form, locale })` (agrega `?locale=` al endpoint): el create recibe ese locale, tanto en `/api` como en `createSubmitRoute`. Sin locale, Payload usa el default.
 
+### Adjuntos
+
+Los archivos de los campos `upload` del form-builder los guarda el mecanismo nativo del form-builder en una colección de uploads del sitio. El paquete los recibe y valida todo antes de guardar nada.
+
+```ts
+formBuilderPlugin(
+  secureFormBuilder(
+    { fields: { upload: true }, uploadCollections: ['form-attachments'] },
+    { attachments: { maxBytes: 10 * 1024 * 1024, maxFiles: 5 } }, // o `attachments: true`
+  ),
+)
+```
+
+- **Apagado por defecto.** Sin `attachments`, un envío con archivos se rechaza con `attachmentsDisabled`.
+- **Llegan como multipart** a `/submit`: una parte `_payload` con el JSON de siempre y una parte por archivo, con el nombre del campo. `/react` lo arma solo.
+- **Se valida todo antes de guardar:** los campos, la cantidad (`maxFiles`, y uno solo si el campo no es `multiple`), el tamaño (`maxBytes` o el `maxFileSize` del campo, el menor) y el **tipo real según los bytes**, no según el nombre ni el Content-Type. Por defecto se aceptan JPEG, PNG, WEBP, HEIC y PDF (`allowedTypes`), y los `mimeTypes` del campo pueden acotarlos. Los códigos son `fileTooLarge`, `fileType` y `tooManyFiles`, en `issues`.
+- **Solo en una colección privada.** Si un visitante anónimo puede leer la colección del campo, el envío se rechaza (`attachmentsNotPrivate`, 500) y queda en el log. Los adjuntos de un lead son datos personales.
+- Un valor de un campo `upload` en `submissionData` se rechaza: el form-builder lo tomaría como el id de un archivo ya guardado, de cualquiera.
+- Si guardar falla, no se crea el envío: `fileNotStored` (503).
+- Los archivos quedan en `submissionUploads`, relacionados con la colección. La descarga es la de Payload: `/api/<colección>/file/...` con el `access.read` de la colección, o una URL firmada si el storage la ofrece.
+
+La colección la define el sitio, privada:
+
+```ts
+export const FormAttachments: CollectionConfig = {
+  slug: 'form-attachments',
+  access: { read: ({ req }) => Boolean(req.user) },
+  upload: true, // con storage-s3 apuntando a un bucket privado (sin dominio público)
+  fields: [],
+}
+```
+
 ### El endpoint
 
 ```json
@@ -120,6 +152,8 @@ export function ContactForm({ form, siteKey }: { form: PublicForm; siteKey?: str
 ```
 
 - **`useFormSubmission({ form, endpoint?, turnstile? })`** envía a `/api/form-submissions/submit` con el campo trampa, la hora en que se mostró el formulario y el token. Devuelve `submit(valores)` (un objeto o `[{ field, value }]`; los arrays se unen con coma), `status` (`idle`, `sending`, `done`, `error`), `error` e `issues` como códigos (`issueFor(campo)`), `honeypotProps` y `reset()`.
+- **Archivos:** si algún valor es un `File` (o un array de `File`), `submit` envía multipart y `progress` va de 0 a 100 mientras sube. Un input de archivo vacío no manda nada.
+- **Reintento:** si la red falla (no si el servidor responde un error), envía otra vez, `retries` veces (1 por defecto), con la misma hora de render. Una subida cortada no guardó nada, así que se reenvía completa: no hay retoma a medias.
 - **`honeypotProps`** va en un `<input>` dentro del `<form>`: queda fuera de la pantalla, sin foco con Tab, oculto a lectores de pantalla y sin autocompletar. Una persona no lo llena; un bot sí.
 - **Códigos de `error`:** `invalid` (mira `issues`), `rateLimited`, `botCheckFailed`, `unknownForm`, `invalidBody`, `notStored`, `network`. Los textos los pone el sitio.
 - **`useTurnstile(siteKey, { active })`** es opcional. Carga el script de Cloudflare una vez por página y dibuja el widget solo cuando `active` (por ejemplo, al enfocar el formulario): una página con varios formularios no carga un desafío por cada uno. El token sirve una vez: `useFormSubmission` lo resetea después de cada intento. Si el script no carga, el formulario igual se envía y el servidor decide.
