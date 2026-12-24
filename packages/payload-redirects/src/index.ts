@@ -6,7 +6,11 @@ export {
   type RedirectEntry,
   type ResolvePath,
 } from './buildRedirectEntries.js'
-export { type GetRedirectEntriesOptions, getRedirectEntries } from './getRedirectEntries.js'
+export {
+  type GetRedirectEntriesOptions,
+  getRedirectEntries,
+  type LivePages,
+} from './getRedirectEntries.js'
 export {
   createPathNormalizer,
   type NormalizedPath,
