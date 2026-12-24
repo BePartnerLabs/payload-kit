@@ -98,6 +98,17 @@ describe('secureFormBuilder', () => {
     expect(names(fields)).toEqual(['form', 'consentGiven', 'consentAt'])
   })
 
+  it('consent: false adds none of the consent fields and keeps the rest', () => {
+    const config = secureFormBuilder({}, { consent: false })
+    const fields = config.formOverrides?.fields?.({ defaultFields }) ?? []
+    expect(names(fields)).toEqual(['title', 'fields'])
+    expect(names(blocksOf(fields)[0]?.fields ?? [])).toContain('valueType')
+    const submission: Field[] = [{ name: 'form', type: 'text' }]
+    expect(config.formSubmissionOverrides?.fields?.({ defaultFields: submission })).toEqual(
+      submission,
+    )
+  })
+
   it('takes the slugs the site set', () => {
     const config = secureFormBuilder({ formSubmissionOverrides: { slug: 'leads' } })
     expect(config.formSubmissionOverrides?.slug).toBe('leads')

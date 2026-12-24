@@ -42,6 +42,12 @@ export interface SubmitOptions {
   limits?: ValidationLimits
   /** The page and campaign of the lead. `false` to leave them out. */
   leadOrigin?: LeadOriginOptions | false
+  /**
+   * `false` when the site does not use this package's consent: `secureFormBuilder`
+   * adds no `requiresConsent`, `consentGiven` or `consentAt`, and the endpoint
+   * neither asks for it nor stores it. Default: true.
+   */
+  consent?: boolean
   /** After the submission is stored. An error here is logged and never undoes it. */
   afterSubmit?: AfterSubmit[]
   /**
@@ -237,7 +243,7 @@ export function createSubmitHandler(options: SubmitOptions) {
     if (!form) return json({ error: 'unknownForm' }, 400)
 
     const locale = typeof req.locale === 'string' ? req.locale : undefined
-    const requiresConsent = form.requiresConsent === true
+    const requiresConsent = options.consent !== false && form.requiresConsent === true
     const fields: FieldSpec[] = [
       ...(form.fields ?? []),
       ...(requiresConsent ? [{ blockType: 'checkbox', name: CONSENT_FIELD, required: true }] : []),
