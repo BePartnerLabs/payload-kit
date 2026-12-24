@@ -1,5 +1,9 @@
 # @be-partner-labs/payload-seo
 
+## 0.12.0
+
+No changes in this release.
+
 ## 0.11.0
 
 No changes in this release.
