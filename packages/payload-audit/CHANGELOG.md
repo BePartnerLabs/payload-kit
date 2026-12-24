@@ -1,5 +1,15 @@
 # @be-partner-labs/payload-audit
 
+## 0.14.0
+
+### Minor Changes
+
+- 7cab9ab: Audits `readVersions` on every collection and global with versions. Without `access.readVersions`, Payload lets anyone with a session read the versions, unpublished drafts included: the audit now reports it for a persona with a session. A site with this hole will see its audit fail after updating: set `access.readVersions`, or declare it in the persona's `allowed` if it is on purpose.
+
+### Patch Changes
+
+- 7cab9ab: Access functions that only read `req.payload.config` or `req.payload.collections` no longer need the `payload` option. This includes the admins-only default of the other packages since 0.13.0, which was reported as `access-error` for a persona with a session.
+
 ## 0.13.0
 
 No changes in this release.

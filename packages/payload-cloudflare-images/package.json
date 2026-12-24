@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-cloudflare-images",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Imágenes con Cloudflare Image Transformations: URLs de recorte, calidad y formato, el punto focal de Payload como gravity, presets con nombre y un loader para next/image.",
   "type": "module",
   "license": "MIT",

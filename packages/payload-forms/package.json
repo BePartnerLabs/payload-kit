@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-forms",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Formularios del Form Builder de Payload a prueba de bots y scripts: validación compartida entre navegador y servidor, antibots (honeypot, tiempo, Turnstile) y el origen del lead.",
   "type": "module",
   "license": "MIT",

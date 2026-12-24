@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-redirects
 
+## 0.14.0
+
+### Minor Changes
+
+- fab28b6: `livePages` in `getRedirectEntries` also takes a list, so a redirect cannot hide a published page of any of those collections. Each one has its own `pathOf`, `select` and `locales`. Passing a single collection works as before.
+
 ## 0.13.0
 
 ### Minor Changes
