@@ -1,5 +1,8 @@
 # payload-kit
 
+[![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-forms?label=npm)](https://www.npmjs.com/org/be-partner-labs)
+[![tests](https://github.com/BePartnerLabs/payload-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BePartnerLabs/payload-kit/actions/workflows/ci.yml?query=branch%3Amain)
+
 Paquetes `@be-partner-labs/payload-*`: plugins y piezas reutilizables para sitios Payload CMS, hechos por [Be Partner Labs](https://bepartnerlabs.com).
 Se publican en npm, todos con la misma versión (changesets). Licencia MIT.
 
