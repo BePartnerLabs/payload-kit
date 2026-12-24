@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-consent",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Consentimiento de cookies para Payload: cookie con versión de política, log de prueba sin datos personales y lectura en el servidor para condicionar analytics.",
   "type": "module",
   "license": "MIT",
