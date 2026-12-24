@@ -25,6 +25,8 @@ export interface UseFormSubmissionOptions {
   form: number | string
   /** Default: `/api/form-submissions/submit`. */
   endpoint?: string
+  /** The page's language, sent as `?locale=`: the Form Builder's e-mails go out in it. */
+  locale?: string
   /** From `useTurnstile`, when the site uses it. The token is single-use: it's reset after each attempt. */
   turnstile?: TurnstileHandle
   fetch?: typeof fetch
@@ -56,15 +58,24 @@ export interface HoneypotProps {
   ref: RefObject<HTMLInputElement | null>
 }
 
+/**
+ * Inputs a form carries that aren't fields: the honeypot (its value goes in
+ * `honeypot`) and the one Turnstile's widget adds (the token goes in
+ * `turnstileToken`). `new FormData(form)` includes both; sent as fields, the
+ * server would refuse them as unknown.
+ */
+export const RESERVED_INPUTS: readonly string[] = [HONEYPOT_NAME, 'cf-turnstile-response']
+
 const toEntries = (
   values: Record<string, unknown> | readonly SubmissionEntry[],
 ): SubmissionEntry[] =>
-  Array.isArray(values)
+  (Array.isArray(values)
     ? [...(values as SubmissionEntry[])]
     : Object.entries(values).map(([field, value]) => ({
         field,
         value: Array.isArray(value) ? value.join(', ') : value,
       }))
+  ).filter((entry) => !RESERVED_INPUTS.includes(entry.field))
 
 /**
  * Sends a form to the payload-forms endpoint with what tells a person from a
@@ -88,7 +99,11 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
 
   const submit = useCallback(
     async (values: Record<string, unknown> | readonly SubmissionEntry[]): Promise<SubmitResult> => {
-      const { form, endpoint, turnstile, fetch: doFetch } = latest.current
+      const { form, endpoint, locale, turnstile, fetch: doFetch } = latest.current
+      const base = endpoint ?? '/api/form-submissions/submit'
+      const url = locale
+        ? `${base}${base.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`
+        : base
       setStatus('sending')
       setError(undefined)
       setIssues([])
@@ -99,7 +114,7 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
         return { ok: false, error: code, issues: found }
       }
       try {
-        const response = await (doFetch ?? fetch)(endpoint ?? '/api/form-submissions/submit', {
+        const response = await (doFetch ?? fetch)(url, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           credentials: 'same-origin',
@@ -133,11 +148,12 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
     [],
   )
 
+  // Back to idle, ready to retry. Keeps when the form was first shown: a retry
+  // within seconds would otherwise look like a script and be dropped silently.
   const reset = useCallback(() => {
     setStatus('idle')
     setError(undefined)
     setIssues([])
-    renderedAt.current = Date.now()
   }, [])
 
   const honeypotProps: HoneypotProps = {

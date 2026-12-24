@@ -1,5 +1,6 @@
 export {
   type FieldSpec,
+  isChecked,
   type ValidationCode,
   type ValidationIssue,
   validateSubmission,
@@ -8,6 +9,7 @@ export {
 export {
   HONEYPOT_NAME,
   type HoneypotProps,
+  RESERVED_INPUTS,
   type SubmissionError,
   type SubmissionStatus,
   type SubmitResult,
