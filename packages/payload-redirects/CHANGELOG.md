@@ -1,5 +1,15 @@
 # @be-partner-labs/payload-redirects
 
+## 0.15.0
+
+### Minor Changes
+
+- a817bd1: Accepts Payload 4 (`4.0.0-beta.15`) as well as 3. Experimental while Payload 4 is in beta: pin its exact version.
+
+### Patch Changes
+
+- a817bd1: The redirects table is read with an explicit `overrideAccess: true`, so in Payload 4 it stays complete. Only who may enter the admin panel can read the versions of a redirect: in Payload 4 they are kept by default and were public. `overrides.access` still wins.
+
 ## 0.14.0
 
 ### Minor Changes

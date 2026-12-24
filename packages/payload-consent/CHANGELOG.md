@@ -1,5 +1,15 @@
 # @be-partner-labs/payload-consent
 
+## 0.15.0
+
+### Minor Changes
+
+- a817bd1: Accepts Payload 4 (`4.0.0-beta.15`) as well as 3. Experimental while Payload 4 is in beta: pin its exact version.
+
+### Patch Changes
+
+- a817bd1: `versions: false` on the log, so Payload 4 does not keep a second copy of each record by default. `overrides` still wins.
+
 ## 0.14.0
 
 No changes in this release.
