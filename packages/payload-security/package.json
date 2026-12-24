@@ -28,6 +28,8 @@
   "files": [
     "dist",
     "!dist/**/*.test.*",
+    "src",
+    "!src/**/*.test.*",
     "README.md",
     "REQUIREMENTS.md"
   ],

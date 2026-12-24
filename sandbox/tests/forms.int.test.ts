@@ -197,6 +197,42 @@ describe('payload-forms against a real Form Builder', () => {
     expect(stored.submissionData?.map((entry) => entry.field)).not.toContain('photo')
   })
 
+  it('a malformed PDF refused by Payload is a 400 on the field, and an optional empty upload passes', async () => {
+    const form = await payload.create({
+      collection: 'forms',
+      data: {
+        title: 'Documents',
+        confirmationType: 'redirect',
+        redirect: { url: '/thanks' },
+        fields: [
+          { blockType: 'email', name: 'email', label: 'Email', required: true },
+          { blockType: 'upload', name: 'cv', label: 'CV', uploadCollection: 'form-attachments' },
+        ],
+      },
+    })
+    const POST = createSubmitRoute({ payload })
+    const send = (cv?: File, data: { field: string; value: unknown }[] = []) => {
+      const body = new FormData()
+      body.append(
+        '_payload',
+        JSON.stringify({
+          form: form.id,
+          ...human,
+          submissionData: [{ field: 'email', value: 'ana@example.cl' }, ...data],
+        }),
+      )
+      if (cv) body.append('cv', cv)
+      return POST(new Request('https://www.example.com/forms/submit', { method: 'POST', body }))
+    }
+    const empty = await send(undefined, [{ field: 'cv', value: null }])
+    expect(empty.status).toBe(201)
+    const broken = await send(new File([new TextEncoder().encode('%PDF-1.7 not really')], 'cv.pdf'))
+    expect([broken.status, await broken.json()]).toEqual([
+      400,
+      { error: 'invalid', issues: [{ field: 'cv', code: 'fileType' }] },
+    ])
+  })
+
   it('refuses invalid data, unknown fields and a missing consent', async () => {
     const res = await submit({
       form: formId,

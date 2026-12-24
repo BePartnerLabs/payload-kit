@@ -208,6 +208,41 @@ describe('useFormSubmission', () => {
     expect(hook.error).toBe('network')
   })
 
+  it('progress is cleared after a failed upload', async () => {
+    class FailingXhr {
+      status = 0
+      responseText = ''
+      upload: {
+        onprogress?: (event: { lengthComputable: boolean; loaded: number; total: number }) => void
+      } = {}
+      onload?: () => void
+      open() {}
+      send() {
+        this.upload.onprogress?.({ lengthComputable: true, loaded: 100, total: 100 })
+        this.status = 400
+        this.responseText = JSON.stringify({
+          error: 'invalid',
+          issues: [{ field: 'photo', code: 'fileType' }],
+        })
+        this.onload?.()
+      }
+    }
+    vi.stubGlobal('XMLHttpRequest', FailingXhr)
+    try {
+      act(() => root.render(<Form form={3} />))
+      await act(async () => {
+        await hook.submit({ photo: new File([new Uint8Array([1])], 'a.pdf') })
+      })
+      expect([hook.status, hook.progress, hook.issueFor('photo')]).toEqual([
+        'error',
+        undefined,
+        'fileType',
+      ])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('gives back the issues per field as codes', async () => {
     const fetchMock = reply(400, { error: 'invalid', issues: [{ field: 'email', code: 'email' }] })
     act(() => root.render(<Form form={3} fetch={fetchMock} />))

@@ -5,7 +5,7 @@
  */
 
 /** What a form accepts unless the site says otherwise: photos and PDFs. */
-export const DEFAULT_ATTACHMENT_TYPES: readonly string[] = [
+export const DEFAULT_ATTACHMENT_TYPES: string[] = [
   'image/jpeg',
   'image/png',
   'image/webp',

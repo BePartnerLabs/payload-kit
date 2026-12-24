@@ -76,19 +76,25 @@ formBuilderPlugin(
 - **Llegan como multipart** a `/submit`: una parte `_payload` con el JSON de siempre y una parte por archivo, con el nombre del campo. `/react` lo arma solo.
 - **Se valida todo antes de guardar:** los campos, la cantidad (`maxFiles`, y uno solo si el campo no es `multiple`), el tamaño (`maxBytes` o el `maxFileSize` del campo, el menor) y el **tipo real según los bytes**, no según el nombre ni el Content-Type. Por defecto se aceptan JPEG, PNG, WEBP, HEIC y PDF (`allowedTypes`), y los `mimeTypes` del campo pueden acotarlos. Los códigos son `fileTooLarge`, `fileType` y `tooManyFiles`, en `issues`.
 - **Solo en una colección privada.** Si un visitante anónimo puede leer la colección del campo, el envío se rechaza (`attachmentsNotPrivate`, 500) y queda en el log. Los adjuntos de un lead son datos personales.
-- Un valor de un campo `upload` en `submissionData` se rechaza: el form-builder lo tomaría como el id de un archivo ya guardado, de cualquiera.
-- Si guardar falla, no se crea el envío: `fileNotStored` (503).
+- Un valor de un campo `upload` en `submissionData` se rechaza: el form-builder lo tomaría como el id de un archivo ya guardado, de cualquiera. Un valor vacío (`undefined`, `null` o `''`, como manda react-hook-form un archivo opcional que nadie adjuntó) se descarta.
+- Cada archivo se guarda con un prefijo al azar (`3f9a1c2e-image.jpg`): los teléfonos nombran todas las fotos igual, y dos envíos a la vez se pisarían en el bucket.
+- Si Payload rechaza un archivo (por ejemplo, un PDF que empieza con `%PDF-` pero está mal formado), responde 400 con `fileType` en ese campo: reintentar no lo arregla. Si guardar falla por otra cosa, no se crea el envío: `fileNotStored` (503).
 - Los archivos quedan en `submissionUploads`, relacionados con la colección. La descarga es la de Payload: `/api/<colección>/file/...` con el `access.read` de la colección, o una URL firmada si el storage la ofrece.
 
-**Al cambiar de colección** (por ejemplo, de una pública a una privada), los formularios que ya existen conservan en cada campo `upload` el `uploadCollection` viejo. El form-builder rechaza el envío con "is not configured in this plugin" aunque el campo sea opcional y no venga archivo, así que la migración del sitio tiene que actualizar ese valor en los formularios. Los campos propios del sitio en `form-submissions` (por ejemplo, un array de adjuntos anterior) se respetan: el paquete solo agrega los que faltan.
+**Al cambiar de colección** (por ejemplo, de una pública a una privada), los formularios que ya existen conservan en cada campo `upload` el `uploadCollection` viejo. La migración del sitio tiene que actualizarlo con un `UPDATE`: si no, falla el cambio del enum, y el form-builder rechaza el envío con "is not configured in this plugin" aunque el campo sea opcional y no venga archivo. Los campos propios del sitio en `form-submissions` (por ejemplo, un array de adjuntos anterior) se respetan: el paquete solo agrega los que faltan.
 
 La colección la define el sitio, privada:
 
 ```ts
+import { DEFAULT_ATTACHMENT_TYPES } from '@be-partner-labs/payload-forms'
+
 export const FormAttachments: CollectionConfig = {
   slug: 'form-attachments',
   access: { read: ({ req }) => Boolean(req.user) },
-  upload: true, // con storage-s3 apuntando a un bucket privado (sin dominio público)
+  upload: {
+    // Con mimeTypes, Payload también revisa el contenido (un PDF mal formado no entra).
+    mimeTypes: DEFAULT_ATTACHMENT_TYPES,
+  }, // con storage-s3 apuntando a un bucket privado (sin dominio público)
   fields: [],
 }
 ```
