@@ -112,6 +112,26 @@ const entries = (value: unknown): SubmissionEntry[] | undefined => {
  * can walk around these checks), then the site's `afterSubmit`.
  * Answers `{ ok: true, id }`; never the stored document.
  */
+/**
+ * Phones name every photo "image.jpg", and two submissions at once would race
+ * for the same key in the bucket: a random prefix keeps them apart.
+ */
+function uniqueName(name: string): string {
+  const id =
+    globalThis.crypto?.randomUUID?.().slice(0, 8) ?? Math.random().toString(36).slice(2, 10)
+  return `${id}-${name}`
+}
+
+/** The upload fields a Payload ValidationError points at, as `fileType` issues. */
+function fileErrors(err: unknown, uploads: Map<string, FieldSpec>): ValidationIssue[] {
+  const errors = (err as { data?: { errors?: { path?: string; field?: string }[] } })?.data?.errors
+  if ((err as { name?: string })?.name !== 'ValidationError' || !Array.isArray(errors)) return []
+  const fields = new Set(
+    errors.map((entry) => entry.path ?? entry.field ?? '').filter((field) => uploads.has(field)),
+  )
+  return [...fields].map((field) => ({ field, code: 'fileType' as const }))
+}
+
 /** Can an anonymous visitor read this collection? Asked once per collection. */
 async function isPrivate(payload: Payload, slug: string, cache: Map<string, boolean>) {
   const known = cache.get(slug)
@@ -200,8 +220,9 @@ export function createSubmitHandler(options: SubmitOptions) {
       if (!human) return json({ error: 'botCheckFailed' }, 403)
     }
 
-    const data = entries(body.submissionData ?? [])
-    if (!data) return json({ error: 'invalidBody' }, 400)
+    const parsed = entries(body.submissionData ?? [])
+    if (!parsed) return json({ error: 'invalidBody' }, 400)
+    let data = parsed
     if ((typeof body.form !== 'string' && typeof body.form !== 'number') || body.form === '') {
       return json({ error: 'unknownForm' }, 400)
     }
@@ -228,10 +249,15 @@ export function createSubmitHandler(options: SubmitOptions) {
     )
     const issues: ValidationIssue[] = []
     // An upload field's value in submissionData would be taken by the Form
-    // Builder as the id of a file already stored: anyone's.
+    // Builder as the id of a file already stored: anyone's. An empty one (an
+    // optional file left out, as react-hook-form sends it) is just dropped.
+    const blank = (value: unknown) => value === undefined || value === null || value === ''
     for (const entry of data) {
-      if (uploads.has(entry.field)) issues.push({ field: entry.field, code: 'unknownField' })
+      if (uploads.has(entry.field) && !blank(entry.value)) {
+        issues.push({ field: entry.field, code: 'unknownField' })
+      }
     }
+    data = data.filter((entry) => !(uploads.has(entry.field) && blank(entry.value)))
     issues.push(
       ...validateSubmission(
         fields,
@@ -275,7 +301,7 @@ export function createSubmitHandler(options: SubmitOptions) {
           issues.push({ field, code: 'fileType' })
           break
         }
-        prepared.push({ field, name: upload.name || field, type, bytes })
+        prepared.push({ field, name: uniqueName(upload.name || field), type, bytes })
       }
     }
     if (issues.length > 0) return json({ error: 'invalid', issues }, 400)
@@ -348,6 +374,12 @@ export function createSubmitHandler(options: SubmitOptions) {
         ...(uploadReq ? { req: uploadReq as never } : {}),
       })) as SubmittedEvent['submission']
     } catch (err) {
+      // The Form Builder (or Payload's upload) refused a file: an invalid file
+      // (a PDF without its trailer, say), not a storage failure. Retrying won't help.
+      const refused = fileErrors(err, uploads)
+      if (prepared.length > 0 && refused.length > 0) {
+        return json({ error: 'invalid', issues: refused }, 400)
+      }
       payload.logger.error({ err }, '[payload-forms] could not store a submission')
       return prepared.length > 0
         ? json({ error: 'fileNotStored' }, 503)

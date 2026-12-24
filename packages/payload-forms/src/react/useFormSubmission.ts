@@ -158,6 +158,7 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
       setIssues([])
       const fail = (code: SubmissionError, found: ValidationIssue[] = []): SubmitResult => {
         setStatus('error')
+        setProgress(undefined)
         setError(code)
         setIssues(found)
         return { ok: false, error: code, issues: found }

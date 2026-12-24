@@ -127,11 +127,9 @@ describe('attachments', () => {
       req: { files: Record<string, { mimetype: string; name: string; size: number }> }
       data: { submissionData: { field: string }[] }
     }
-    expect(args.req.files.photo).toMatchObject({
-      name: 'photo.jpg',
-      mimetype: 'image/png',
-      size: 12,
-    })
+    expect(args.req.files.photo).toMatchObject({ mimetype: 'image/png', size: 12 })
+    // A random prefix: phones name every photo the same.
+    expect(args.req.files.photo?.name).toMatch(/^[\w-]{8}-photo\.jpg$/)
     expect(args.data.submissionData.map((entry) => entry.field)).not.toContain('photo')
   })
 
@@ -175,6 +173,45 @@ describe('attachments', () => {
       ),
     )
     expect((await res.json()).issues).toEqual([{ field: 'photo', code: 'unknownField' }])
+  })
+
+  it('an optional upload left empty (undefined, null, "") is dropped, not refused', async () => {
+    const { create, POST } = withFiles(uploadForm('private-files'), true)
+    for (const value of [undefined, null, '']) {
+      const res = await POST(
+        multipart(
+          [],
+          [
+            { field: 'email', value: 'ana@example.cl' },
+            { field: 'photo', value: value as never },
+          ],
+        ),
+      )
+      expect(res.status).toBe(201)
+    }
+    const first = create.mock.calls[0]?.[0] as
+      | { data: { submissionData: { field: string }[] } }
+      | undefined
+    const fields = (first?.data.submissionData ?? []).map((entry) => entry.field)
+    expect(fields).not.toContain('photo')
+  })
+
+  it('a file the Form Builder refuses (an invalid PDF) is a 400 on that field, not a storage failure', async () => {
+    const { create, POST } = withFiles(uploadForm('private-files'), true)
+    create.mockRejectedValueOnce(
+      Object.assign(new Error('The following field is invalid: photo'), {
+        name: 'ValidationError',
+        data: { errors: [{ path: 'photo', message: 'photo: Failed to upload file' }] },
+      }),
+    )
+    const res = await POST(multipart([['photo', png, 'a.png']]))
+    expect([res.status, await res.json()]).toEqual([
+      400,
+      { error: 'invalid', issues: [{ field: 'photo', code: 'fileType' }] },
+    ])
+    create.mockRejectedValueOnce(new Error('bucket down'))
+    const down = await POST(multipart([['photo', png, 'a.png']]))
+    expect([down.status, await down.json()]).toEqual([503, { error: 'fileNotStored' }])
   })
 
   it('never stores files where an anonymous visitor can read them', async () => {
