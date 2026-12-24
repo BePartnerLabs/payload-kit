@@ -1,4 +1,5 @@
 import type { Access, GlobalAfterChangeHook, GlobalConfig, Plugin } from 'payload'
+import { adminOnly } from './adminOnly.js'
 import type { SiteTextProblem, SiteTexts } from './defineSiteTexts.js'
 import { type SiteTextsUiLabels, siteTextsFieldData } from './fieldData.js'
 import type { SiteTextsTab } from './tabs.js'
@@ -22,7 +23,7 @@ export type SiteTextsPluginOptions = {
   fieldComponent?: string | false
   /** `afterChange` hooks of the global, e.g. `revalidateSiteTexts()` from `/next`. */
   afterChange?: GlobalAfterChangeHook[]
-  /** Default: Payload's (a logged-in user) for read and update. The site renders the texts through the loader, which skips access on the server; open `read` only if something outside the site needs them from the API. */
+  /** Default: who may enter the admin panel, for read, update and the versions. The site renders the texts through the loader, which skips access on the server; open `read` only if something outside the site needs them from the API. */
   access?: { read?: Access; update?: Access }
   /** Error shown when a text can't be saved. Default: neutral English. */
   describeProblem?: (key: string, problem: SiteTextProblem) => string
@@ -64,9 +65,15 @@ export const siteTextsPlugin =
         description:
           'Labels, buttons and messages that are not part of any page. Leave a field empty to keep the current text.',
       },
-      access,
       versions: true,
       ...overrides,
+      access: {
+        read: adminOnly,
+        readVersions: adminOnly,
+        update: adminOnly,
+        ...access,
+        ...overrides.access,
+      },
       hooks: {
         ...overrides.hooks,
         afterChange: [...afterChange, ...(overrides.hooks?.afterChange ?? [])],

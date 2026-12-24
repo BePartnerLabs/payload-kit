@@ -11,4 +11,4 @@ Verificado: 2026-12-17
 ## Qué preguntarle al cliente
 
 - Qué textos quiere poder cambiar sin pedirlo (rótulos, botones, mensajes de formulario) y cuáles no (errores, textos legales, SEO).
-- Quién puede editarlos: por defecto, cualquier usuario del admin.
+- Quién puede editarlos: por defecto, cualquiera que pueda entrar al admin.

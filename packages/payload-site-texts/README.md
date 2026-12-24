@@ -86,18 +86,18 @@ it('every editable section has a tab', () => {
 
 **`siteTextsPlugin`**:
 
-| Opción            | Por defecto                | Qué                                                                                                                       |
-| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `texts`           | —                          | La definición de `defineSiteTexts`.                                                                                       |
-| `slug`            | `site-texts`               | Slug del global; el mismo en el loader.                                                                                   |
-| `tabs`            | una pestaña con todo       | Pestañas del editor, por sección. Una sección sin pestaña cae en la primera.                                              |
-| `fieldComponent`  | el editor del paquete      | Path de otro componente (recibe el mismo prop `siteTexts`), o `false` para el campo JSON de Payload.                      |
-| `sectionLabels`   | la clave de la sección     | Títulos de sección por idioma del admin: `{ es: { nav: 'Navegación' } }`.                                                 |
-| `uiLabels`        | inglés neutro              | Palabras del editor por idioma del admin (ver `DEFAULT_UI_LABELS`).                                                       |
-| `afterChange`     | `[]`                       | Hooks del global, p. ej. `revalidateSiteTexts()`.                                                                         |
-| `access`          | el de Payload (con sesión) | La página los lee por el loader, sin pasar por el acceso. Abrir `read` solo si algo fuera del sitio los necesita por API. |
-| `describeProblem` | inglés neutro              | El mensaje de error al guardar.                                                                                           |
-| `overrides`       | —                          | Cualquier otra opción del global (label, grupo, descripción), al final.                                                   |
+| Opción            | Por defecto            | Qué                                                                                                                       |
+| ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `texts`           | —                      | La definición de `defineSiteTexts`.                                                                                       |
+| `slug`            | `site-texts`           | Slug del global; el mismo en el loader.                                                                                   |
+| `tabs`            | una pestaña con todo   | Pestañas del editor, por sección. Una sección sin pestaña cae en la primera.                                              |
+| `fieldComponent`  | el editor del paquete  | Path de otro componente (recibe el mismo prop `siteTexts`), o `false` para el campo JSON de Payload.                      |
+| `sectionLabels`   | la clave de la sección | Títulos de sección por idioma del admin: `{ es: { nav: 'Navegación' } }`.                                                 |
+| `uiLabels`        | inglés neutro          | Palabras del editor por idioma del admin (ver `DEFAULT_UI_LABELS`).                                                       |
+| `afterChange`     | `[]`                   | Hooks del global, p. ej. `revalidateSiteTexts()`.                                                                         |
+| `access`          | quien entra al admin   | La página los lee por el loader, sin pasar por el acceso. Abrir `read` solo si algo fuera del sitio los necesita por API. |
+| `describeProblem` | inglés neutro          | El mensaje de error al guardar.                                                                                           |
+| `overrides`       | —                      | Cualquier otra opción del global (label, grupo, descripción), al final.                                                   |
 
 **`createSiteTextsLoader`** (`/next`): `payload` (función, solo se llama si no hay caché), `texts`, `slug`, `tag` (por defecto el slug), `onError`. Devuelve `overrides(locale)` y `messages(locale, base)`. Lee con `overrideAccess: true` (código de servidor: el global sigue cerrado a la API) y sin respaldo de idioma: el respaldo de un texto es el archivo de ese idioma.
 
@@ -118,4 +118,4 @@ Para un editor propio, `/ui` exporta la lógica sin React (`visibleSections`, `s
 ## Límites
 
 - Una clave editable solo reemplaza un texto que ya existe en el archivo: no agrega mensajes ni cambia su forma.
-- El global no se lee por API sin sesión. Si el sitio lo abre con `access.read` y usa `@be-partner-labs/payload-audit`, declararlo: `public: { 'site-texts': { read: 'open' } }`.
+- El global, por API, es solo para quien puede entrar al admin (tener sesión no basta). Si el sitio lo abre con `access.read` y usa `@be-partner-labs/payload-audit`, declararlo: `public: { 'site-texts': { read: 'open' } }`.

@@ -50,6 +50,42 @@ describe('default access: a session is not enough, it takes an admin', () => {
     await expect(payload.create({ collection: 'forms', data, ...as(admin) })).resolves.toBeDefined()
   })
 
+  it('redirects: anyone reads them, only an admin changes them', async () => {
+    const collection = 'redirects'
+    const where = { id: { equals: 0 } }
+    const data = {
+      from: '/access-test',
+      to: { type: 'custom' as const, url: '/' },
+      type: '301' as const,
+    }
+    for (const user of [null, customer]) {
+      const denied = [
+        payload.create({ collection, data, ...as(user) }),
+        payload.update({ collection, where, data, ...as(user) }),
+        payload.delete({ collection, where, ...as(user) }),
+      ]
+      for (const attempt of denied) await expect(attempt).rejects.toThrow(/not allowed/i)
+      await expect(payload.find({ collection, ...as(user) })).resolves.toBeDefined()
+    }
+    const { id } = await payload.create({ collection, data, ...as(admin) })
+    await expect(payload.delete({ collection, id, ...as(admin) })).resolves.toBeDefined()
+  })
+
+  it('the site texts global, with its versions', async () => {
+    const slug = 'site-texts'
+    for (const user of [null, customer]) {
+      const denied = [
+        payload.findGlobal({ slug, ...as(user) }),
+        payload.findGlobalVersions({ slug, ...as(user) }),
+        payload.updateGlobal({ slug, data: {}, ...as(user) }),
+      ]
+      for (const attempt of denied) await expect(attempt).rejects.toThrow(/not allowed/i)
+    }
+    await expect(payload.findGlobal({ slug, ...as(admin) })).resolves.toBeDefined()
+    await expect(payload.findGlobalVersions({ slug, ...as(admin) })).resolves.toBeDefined()
+    await expect(payload.updateGlobal({ slug, data: {}, ...as(admin) })).resolves.toBeDefined()
+  })
+
   it('the analytics global', async () => {
     const slug = 'analytics'
     const data = { ga4MeasurementId: 'G-ABC1234567' }
