@@ -80,6 +80,8 @@ formBuilderPlugin(
 - Si guardar falla, no se crea el envío: `fileNotStored` (503).
 - Los archivos quedan en `submissionUploads`, relacionados con la colección. La descarga es la de Payload: `/api/<colección>/file/...` con el `access.read` de la colección, o una URL firmada si el storage la ofrece.
 
+**Al cambiar de colección** (por ejemplo, de una pública a una privada), los formularios que ya existen conservan en cada campo `upload` el `uploadCollection` viejo. El form-builder rechaza el envío con "is not configured in this plugin" aunque el campo sea opcional y no venga archivo, así que la migración del sitio tiene que actualizar ese valor en los formularios. Los campos propios del sitio en `form-submissions` (por ejemplo, un array de adjuntos anterior) se respetan: el paquete solo agrega los que faltan.
+
 La colección la define el sitio, privada:
 
 ```ts
@@ -153,7 +155,7 @@ export function ContactForm({ form, siteKey }: { form: PublicForm; siteKey?: str
 
 - **`useFormSubmission({ form, endpoint?, turnstile? })`** envía a `/api/form-submissions/submit` con el campo trampa, la hora en que se mostró el formulario y el token. Devuelve `submit(valores)` (un objeto o `[{ field, value }]`; los arrays se unen con coma), `status` (`idle`, `sending`, `done`, `error`), `error` e `issues` como códigos (`issueFor(campo)`), `honeypotProps` y `reset()`.
 - **Archivos:** si algún valor es un `File` (o un array de `File`), `submit` envía multipart y `progress` va de 0 a 100 mientras sube. Un input de archivo vacío no manda nada.
-- **Reintento:** si la red falla (no si el servidor responde un error), envía otra vez, `retries` veces (1 por defecto), con la misma hora de render. Una subida cortada no guardó nada, así que se reenvía completa: no hay retoma a medias.
+- **Reintento: apagado por defecto** (`retries: 0`). Un error de red puede llegar después de que el servidor guardó el envío (lo que se perdió fue la respuesta): reenviar lo guardaría dos veces y correría `afterSubmit` dos veces. Si el sitio lo activa, reenvía completo con la misma hora de render, solo ante errores de red y nunca con Turnstile, cuyo token sirve una vez. No hay retoma de subidas a medias.
 - **`honeypotProps`** va en un `<input>` dentro del `<form>`: queda fuera de la pantalla, sin foco con Tab, oculto a lectores de pantalla y sin autocompletar. Una persona no lo llena; un bot sí.
 - **Códigos de `error`:** `invalid` (mira `issues`), `rateLimited`, `botCheckFailed`, `unknownForm`, `invalidBody`, `notStored`, `network`. Los textos los pone el sitio.
 - **`useTurnstile(siteKey, { active })`** es opcional. Carga el script de Cloudflare una vez por página y dibuja el widget solo cuando `active` (por ejemplo, al enfocar el formulario): una página con varios formularios no carga un desafío por cada uno. El token sirve una vez: `useFormSubmission` lo resetea después de cada intento. Si el script no carga, el formulario igual se envía y el servidor decide.
