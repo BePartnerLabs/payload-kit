@@ -75,7 +75,7 @@ const custom = (endpoints: unknown, defaults: Set<string>, scope: string): strin
     : []
 
 /** Payload 4 gives every collection a `validate` access; 3 has no such operation. */
-const isV4 = (collections: Owner[] = []) =>
+export const isV4 = (collections: Owner[] = []) =>
   collections.some((c) => typeof (c.access as { validate?: unknown })?.validate === 'function')
 
 /** Keys (`<scope>:<METHOD> <path>`) of every custom endpoint in a sanitized config. */
