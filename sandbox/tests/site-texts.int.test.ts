@@ -33,6 +33,7 @@ describe('payload-site-texts in a real Payload', () => {
 
   it('stores only clean overrides', async () => {
     const doc = await payload.updateGlobal({
+      overrideAccess: true,
       slug: 'site-texts',
       data: {
         overrides: {
@@ -49,6 +50,7 @@ describe('payload-site-texts in a real Payload', () => {
   it('rejects a text that changes the variables', async () => {
     const error = await payload
       .updateGlobal({
+        overrideAccess: true,
         slug: 'site-texts',
         data: { overrides: { 'form.greeting': 'Hello {nombre}' } },
       })

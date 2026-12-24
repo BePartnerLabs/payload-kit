@@ -1,8 +1,8 @@
 # Requisitos — @be-partner-labs/payload-security
 
-Verificado: 2026-12-14
+Verificado: 2026-12-24
 
-- `anonymousReadCap`: `payload` `^3.94.0` (peer opcional). Sin migraciones: solo agrega hooks.
+- `anonymousReadCap`: `payload` `^3.94.0 || ^4.0.0-beta.15` (peer opcional). Sin migraciones: solo agrega hooks.
 - `createRateLimiter` / `getClientIp`: un proxy que escriba `x-forwarded-for` (Vercel lo hace) u otro header de IP.
 - `createPathGate`: un proxy de Next (`proxy.ts`) donde llamarlo.
 - `/public-uploads`: `@aws-sdk/client-s3` y `@aws-sdk/s3-request-presigner` `^3` (peers opcionales), y un bucket S3/R2 **sin acceso público**, distinto del de media, con credenciales que solo puedan leer y escribir en él. Un campo de texto en la colección para guardar la key, con su migración.

@@ -1,6 +1,6 @@
 import config from '@payload-config'
 import { REST_GET } from '@payloadcms/next/routes'
-import { createLocalReq, getPayload, type Payload } from 'payload'
+import { getPayload, type Payload, type PayloadRequest } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 let payload: Payload
@@ -8,7 +8,11 @@ let payload: Payload
 beforeAll(async () => {
   payload = await getPayload({ config })
   for (let i = 0; i < 3; i++) {
-    await payload.create({ collection: 'pages', data: { title: `Cap ${i}`, slug: `cap-${i}` } })
+    await payload.create({
+      overrideAccess: true,
+      collection: 'pages',
+      data: { title: `Cap ${i}`, slug: `cap-${i}` },
+    })
   }
 })
 
@@ -33,9 +37,13 @@ describe('payload-security in a real Payload', () => {
     const related: number[] = []
     for (let i = 0; i < 101; i++) {
       const data = { title: `Related ${i}`, slug: `related-${i}` }
-      related.push((await payload.create({ collection: 'pages', data })).id)
+      related.push((await payload.create({ overrideAccess: true, collection: 'pages', data })).id)
     }
-    await payload.create({ collection: 'pages', data: { title: 'Hub', slug: 'hub', related } })
+    await payload.create({
+      overrideAccess: true,
+      collection: 'pages',
+      data: { title: 'Hub', slug: 'hub', related },
+    })
 
     const res = await get('where[slug][equals]=hub&depth=1')
     const { docs } = (await res.json()) as { docs: { related: unknown[] }[] }
@@ -44,18 +52,24 @@ describe('payload-security in a real Payload', () => {
   })
 
   it('leaves a server read made while answering an anonymous request alone', async () => {
-    const req = await createLocalReq({}, payload)
-    req.payloadAPI = 'REST'
-    const res = await payload.find({ collection: 'pages', limit: 500, req })
+    const req = {
+      payload,
+      user: null,
+      payloadAPI: 'REST',
+      headers: new Headers(),
+    } as unknown as PayloadRequest
+    const res = await payload.find({ overrideAccess: true, collection: 'pages', limit: 500, req })
     expect(res.limit).toBe(500)
   })
 
   it('gives the private file URL only to a user who can read the record', async () => {
     const doc = await payload.create({
+      overrideAccess: true,
       collection: 'submissions',
       data: { attachmentKey: 'forms/abc.png' },
     })
     await payload.create({
+      overrideAccess: true,
       collection: 'users',
       data: { email: 'admin@sandbox.test', password: 'sandbox-pass' },
     })
@@ -78,7 +92,7 @@ describe('payload-security in a real Payload', () => {
   })
 
   it('leaves Local API reads alone', async () => {
-    const res = await payload.find({ collection: 'pages', limit: 500 })
+    const res = await payload.find({ overrideAccess: true, collection: 'pages', limit: 500 })
     expect(res.limit).toBe(500)
   })
 })

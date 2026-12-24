@@ -43,9 +43,9 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@payloadcms/ui": "^3.94.0",
+    "@payloadcms/ui": "^3.94.0 || ^4.0.0-beta.15",
     "next": ">=16.4.0 <17",
-    "payload": "^3.94.0",
+    "payload": "^3.94.0 || ^4.0.0-beta.15",
     "react": "^19.0.0"
   },
   "devDependencies": {

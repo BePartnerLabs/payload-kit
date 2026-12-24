@@ -20,6 +20,7 @@ describe('payload-analytics in a real Payload', () => {
 
   it('saves the ids without the spaces of a paste and reads them on the server', async () => {
     await payload.updateGlobal({
+      overrideAccess: true,
       slug: 'analytics',
       data: { ga4MeasurementId: ' G-ABC1234567\n', metaPixelId: '123456789012345' },
     })
@@ -31,7 +32,11 @@ describe('payload-analytics in a real Payload', () => {
 
   it('refuses something that is not an id', async () => {
     await expect(
-      payload.updateGlobal({ slug: 'analytics', data: { metaPixelId: 'EAAB-token' } }),
+      payload.updateGlobal({
+        overrideAccess: true,
+        slug: 'analytics',
+        data: { metaPixelId: 'EAAB-token' },
+      }),
     ).rejects.toMatchObject({ data: { errors: [{ path: 'metaPixelId' }] } })
   })
 

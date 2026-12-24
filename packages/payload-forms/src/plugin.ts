@@ -90,6 +90,9 @@ export function secureFormBuilder(
       },
     },
     formSubmissionOverrides: {
+      // A submission never changes, and it is personal data. Payload 4 would keep a
+      // second copy of each one by default.
+      versions: false,
       ...submissions,
       // Never public, even if the site passes it: the endpoint below is the way in.
       access: {

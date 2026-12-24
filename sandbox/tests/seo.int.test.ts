@@ -17,6 +17,7 @@ afterAll(async () => {
 describe('payload-seo with real Payload documents', () => {
   it('builds an article from a page and serializes it safely', async () => {
     const page = await payload.create({
+      overrideAccess: true,
       collection: 'pages',
       data: { title: 'Hello </script>', slug: 'seo-hello' },
     })
@@ -39,6 +40,7 @@ describe('payload-seo with real Payload documents', () => {
 
   it('reads the plugin meta fields into Next metadata', async () => {
     const page = await payload.create({
+      overrideAccess: true,
       collection: 'pages',
       data: {
         title: 'About',

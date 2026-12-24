@@ -1,5 +1,5 @@
 /**
- * Endpoints Payload adds by itself (3.x), by scope. Anything else on a collection,
+ * Endpoints Payload adds by itself (3.x and 4.x), by scope. Anything else on a collection,
  * global or the config is custom: Payload does not authenticate custom endpoints,
  * so each one has to be reviewed by a person.
  */
@@ -43,8 +43,25 @@ const GLOBAL = [
 const PREFERENCES = ['get /:key', 'delete /:key', 'post /:key']
 const ROOT = ['get /access']
 
+/** Added by Payload 4. In a site on 3 the same path is the site's own, so it is still reported. */
+const V4 = {
+  collection: ['post /validate', 'post /:id/validate', 'post /:id/rename'],
+  global: ['post /validate'],
+  root: [
+    'post /upload-instructions',
+    'put /upload-instructions/:uploadId',
+    'delete /upload-instructions/:uploadId',
+  ],
+}
+
 type EndpointLike = { method?: string; path?: string }
-type Owner = { slug: string; auth?: unknown; upload?: unknown; endpoints?: unknown }
+type Owner = {
+  slug: string
+  access?: unknown
+  auth?: unknown
+  upload?: unknown
+  endpoints?: unknown
+}
 
 const signature = (e: EndpointLike) => `${(e.method ?? '').toLowerCase()} ${e.path ?? ''}`
 const key = (scope: string, e: EndpointLike) =>
@@ -57,24 +74,34 @@ const custom = (endpoints: unknown, defaults: Set<string>, scope: string): strin
         .map((e) => key(scope, e))
     : []
 
+/** Payload 4 gives every collection a `validate` access; 3 has no such operation. */
+const isV4 = (collections: Owner[] = []) =>
+  collections.some((c) => typeof (c.access as { validate?: unknown })?.validate === 'function')
+
 /** Keys (`<scope>:<METHOD> <path>`) of every custom endpoint in a sanitized config. */
 export const customEndpoints = (config: {
   collections?: Owner[]
   globals?: Owner[]
   endpoints?: unknown
-}): string[] => [
-  ...custom(config.endpoints, new Set(ROOT), 'root'),
-  ...(config.collections ?? []).flatMap((c) =>
-    custom(
-      c.endpoints,
-      new Set([
-        ...COLLECTION,
-        ...(c.auth ? AUTH : []),
-        ...(c.upload ? UPLOAD : []),
-        ...(c.slug === 'payload-preferences' ? PREFERENCES : []),
-      ]),
-      c.slug,
+}): string[] => {
+  const v4 = isV4(config.collections)
+  return [
+    ...custom(config.endpoints, new Set([...ROOT, ...(v4 ? V4.root : [])]), 'root'),
+    ...(config.collections ?? []).flatMap((c) =>
+      custom(
+        c.endpoints,
+        new Set([
+          ...COLLECTION,
+          ...(v4 ? V4.collection : []),
+          ...(c.auth ? AUTH : []),
+          ...(c.upload ? UPLOAD : []),
+          ...(c.slug === 'payload-preferences' ? PREFERENCES : []),
+        ]),
+        c.slug,
+      ),
     ),
-  ),
-  ...(config.globals ?? []).flatMap((g) => custom(g.endpoints, new Set(GLOBAL), g.slug)),
-]
+    ...(config.globals ?? []).flatMap((g) =>
+      custom(g.endpoints, new Set([...GLOBAL, ...(v4 ? V4.global : [])]), g.slug),
+    ),
+  ]
+}

@@ -200,6 +200,23 @@ describe('auditConfig', () => {
     expect(codes(findings)).toEqual(['endpoint-review-stale forms:GET /old'])
   })
 
+  it('knows the endpoints Payload 4 adds, and still reports them as custom in 3', async () => {
+    const endpoints = [{ method: 'post', path: '/validate' }]
+    const site = (access: object) =>
+      config({
+        collections: [collection('posts', { endpoints, access })],
+        globals: [{ slug: 'settings', access: {}, flattenedFields: [], endpoints }],
+        endpoints: [{ method: 'post', path: '/upload-instructions' }],
+      })
+    const { access } = collection('posts')
+    expect(await auditConfig(site({ ...access, validate: closed }))).toEqual([])
+    expect(codes(await auditConfig(site(access)))).toEqual([
+      'endpoint-unreviewed root:POST /upload-instructions',
+      'endpoint-unreviewed posts:POST /validate',
+      'endpoint-unreviewed settings:POST /validate',
+    ])
+  })
+
   it('checks GraphQL, CORS and CSRF', async () => {
     const cfg = config({
       graphQL: { disableIntrospectionInProduction: false, disablePlaygroundInProduction: false },

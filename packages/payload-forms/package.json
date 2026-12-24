@@ -50,8 +50,8 @@
     "react-dom": "19.3.1"
   },
   "peerDependencies": {
-    "@payloadcms/plugin-form-builder": "^3.94.0",
-    "payload": "^3.94.0",
+    "@payloadcms/plugin-form-builder": "^3.94.0 || ^4.0.0-beta.15",
+    "payload": "^3.94.0 || ^4.0.0-beta.15",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {

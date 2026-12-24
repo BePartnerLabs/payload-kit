@@ -49,11 +49,10 @@ describe('imagesPlugin', () => {
   })
 
   it('fails at startup for what it cannot serve', () => {
+    // Not in the type of Payload 4.
+    const upload: object = { imageSizes: [{ name: 'card', width: 800 }] }
     expect(() =>
-      run(
-        { collections: [{ ...media, upload: { imageSizes: [{ name: 'card', width: 800 }] } }] },
-        { collections: ['media'], images },
-      ),
+      run({ collections: [{ ...media, upload }] }, { collections: ['media'], images }),
     ).toThrow('declares imageSizes')
     expect(() => run({ collections: [pages] }, { collections: ['pages'], images })).toThrow(
       'not an upload collection',

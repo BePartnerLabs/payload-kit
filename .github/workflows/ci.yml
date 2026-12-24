@@ -23,3 +23,17 @@ jobs:
       store-path: ${{ needs.setup.outputs.store-path }}
       # Build first: the sandbox typechecks against the packages' dist.
       test-command: pnpm build && pnpm typecheck && pnpm test
+  # The same code has to work on Payload 4 (beta). The repo develops on 3, so here
+  # every package is pointed at the beta before installing.
+  payload-4:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: node scripts/use-payload.mjs 4.0.0-beta.15
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm build && pnpm typecheck && pnpm test

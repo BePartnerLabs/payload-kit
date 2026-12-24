@@ -58,7 +58,7 @@
   },
   "peerDependencies": {
     "@be-partner-labs/payload-consent": ">=0.14.0",
-    "payload": "^3.94.0",
+    "payload": "^3.94.0 || ^4.0.0-beta.15",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {

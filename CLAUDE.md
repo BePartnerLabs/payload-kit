@@ -4,7 +4,7 @@ Read README.md first. Rules:
 
 - This repo and its npm packages are public. Only generic code lives here: never client content, assets, 3D models, renders, copy or data. Never name a client in code, docs, tests, commits, PR titles or descriptions: say "a client site". If a piece names a client's product, it stays in that client's repo.
 - Packages never read `process.env`; config is passed in as plugin options.
-- `payload` and `next` are `peerDependencies`, never `dependencies`: `payload` as `^3.94.0`, `next` as `>=16.4.0 <17` (sites run different minors). Exact versions only in `devDependencies` for tests.
+- `payload` and `next` are `peerDependencies`, never `dependencies`: `payload` as `^3.94.0 || ^4.0.0-beta.15` (the same code on both, see README "Payload 3 y 4"), `next` as `>=16.4.0 <17` (sites run different minors). Exact versions only in `devDependencies` for tests.
 - Extensible by design: logic separate from UI, and the shipped UI is optional and replaceable. See README "Cómo se extiende un paquete". In short:
   - Core entry (`@be-partner-labs/payload-x`): plugin, logic, types. No React, no CSS. Everything a site may need to change is a plugin option (slugs, extra fields, access, hooks), never hardcoded.
   - `/react` entry: headless hooks/providers exposing state and actions.

@@ -41,6 +41,7 @@ const PNG =
 beforeAll(async () => {
   payload = await getPayload({ config })
   const form = await payload.create({
+    overrideAccess: true,
     collection: 'forms',
     data: {
       title: 'Contact',
@@ -66,7 +67,7 @@ afterAll(async () => {
 
 describe('payload-forms against a real Form Builder', () => {
   it('validates against the field blocks the plugin stores', async () => {
-    const form = await payload.findByID({ collection: 'forms', id: formId })
+    const form = await payload.findByID({ overrideAccess: true, collection: 'forms', id: formId })
     expect(validateSubmission(form.fields ?? [], [{ field: 'role', value: 'admin' }])).toEqual([
       { field: 'role', code: 'unknownField' },
       { field: 'name', code: 'required' },
@@ -95,6 +96,7 @@ describe('payload-forms against a real Form Builder', () => {
     expect(Object.keys(res.body).sort()).toEqual(['id', 'ok'])
 
     const stored = await payload.findByID({
+      overrideAccess: true,
       collection: 'form-submissions',
       id: res.body.id as number,
     })
@@ -131,7 +133,11 @@ describe('payload-forms against a real Form Builder', () => {
     )
     expect(response.status).toBe(201)
     const { id } = (await response.json()) as { id: number }
-    const stored = await payload.findByID({ collection: 'form-submissions', id })
+    const stored = await payload.findByID({
+      overrideAccess: true,
+      collection: 'form-submissions',
+      id,
+    })
     expect(stored.consentGiven).toBe(true)
     await expect(
       createSubmitRoute({ payload, collection: 'nope' })(
@@ -142,6 +148,7 @@ describe('payload-forms against a real Form Builder', () => {
 
   it('stores a file through the Form Builder in the private collection, with its real type', async () => {
     const form = await payload.create({
+      overrideAccess: true,
       collection: 'forms',
       data: {
         title: 'Quote',
@@ -185,7 +192,12 @@ describe('payload-forms against a real Form Builder', () => {
     const res = await send(true)
     expect(res.status).toBe(201)
     const { id } = (await res.json()) as { id: number }
-    const stored = await payload.findByID({ collection: 'form-submissions', id, depth: 1 })
+    const stored = await payload.findByID({
+      overrideAccess: true,
+      collection: 'form-submissions',
+      id,
+      depth: 1,
+    })
     const upload = stored.submissionUploads?.[0]
     expect(upload?.field).toBe('photo')
     const attachments = (upload?.value ?? []) as unknown as {
@@ -200,6 +212,7 @@ describe('payload-forms against a real Form Builder', () => {
 
   it('a malformed PDF refused by Payload is a 400 on the field, and an optional empty upload passes', async () => {
     const form = await payload.create({
+      overrideAccess: true,
       collection: 'forms',
       data: {
         title: 'Documents',
@@ -254,12 +267,14 @@ describe('payload-forms against a real Form Builder', () => {
   })
 
   it('a bot gets a 201 and nothing is stored', async () => {
-    const before = await payload.count({ collection: 'form-submissions' })
+    const before = await payload.count({ overrideAccess: true, collection: 'form-submissions' })
     const honeypot = await submit({ form: formId, honeypot: 'http://spam', submissionData: [] })
     const fast = await submit({ form: formId, renderedAt: Date.now(), submissionData: [] })
     expect([honeypot.status, fast.status]).toEqual([201, 201])
     expect(honeypot.body).toEqual({ ok: true })
-    expect(await payload.count({ collection: 'form-submissions' })).toEqual(before)
+    expect(await payload.count({ overrideAccess: true, collection: 'form-submissions' })).toEqual(
+      before,
+    )
   })
 
   it('rate limit, unknown form and a garbage body', async () => {
@@ -318,7 +333,11 @@ describe('payload-forms against a real Form Builder', () => {
     } as unknown as PayloadRequest)
     expect(res.status).toBe(201)
     const { id } = (await res.json()) as { id: number }
-    const stored = await payload.findByID({ collection: 'form-submissions', id })
+    const stored = await payload.findByID({
+      overrideAccess: true,
+      collection: 'form-submissions',
+      id,
+    })
     expect(stored.consentGiven).toBeFalsy()
     expect(stored.consentAt).toBeFalsy()
   })

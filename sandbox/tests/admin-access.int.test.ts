@@ -1,6 +1,9 @@
 import config from '@payload-config'
-import { getPayload, type Payload, type TypedUser } from 'payload'
+import { getPayload, type Payload, type PayloadRequest } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+// Payload 4 no longer exports `TypedUser`.
+type TypedUser = NonNullable<PayloadRequest['user']>
 
 let payload: Payload
 let admin: TypedUser
@@ -10,11 +13,11 @@ beforeAll(async () => {
   payload = await getPayload({ config })
   const data = { email: 'access@example.com', password: 'sandbox-only' }
   admin = {
-    ...(await payload.create({ collection: 'users', data })),
+    ...(await payload.create({ overrideAccess: true, collection: 'users', data })),
     collection: 'users',
   } as TypedUser
   customer = {
-    ...(await payload.create({ collection: 'customers', data })),
+    ...(await payload.create({ overrideAccess: true, collection: 'customers', data })),
     collection: 'customers',
   } as TypedUser
 })
