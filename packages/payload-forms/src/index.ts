@@ -1,4 +1,5 @@
 export { DEFAULT_ADMIN_LABELS, type FormsAdminLabels } from './admin.js'
+export { adminOnly } from './adminOnly.js'
 export {
   type Envelope,
   type EnvelopeOptions,

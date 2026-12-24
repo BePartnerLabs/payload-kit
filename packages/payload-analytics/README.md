@@ -33,14 +33,14 @@ plugins: [
 
 Agrega `ga4MeasurementId` y `metaPixelId`: les quita los espacios de un pegado y rechaza lo que no es un ID, con un mensaje que explica el formato. Un campo vacío vale: ese tag no se carga. Agregar el plugin necesita una migración (un global nuevo o dos columnas).
 
-| Opción        | Por defecto                      | Qué                                                                                    |
-| ------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
-| `global`      | —                                | Slug de un global existente donde agregar los campos. Si no existe, falla al arrancar. |
-| `slug`        | `analytics`                      | Slug del global propio (sin `global`).                                                 |
-| `group`       | —                                | Nombre de un grupo que envuelve los dos campos.                                        |
-| `labels`      | inglés y español                 | Etiquetas, descripciones y mensajes de error.                                          |
-| `afterChange` | —                                | Hooks del global, por ejemplo para revalidar la caché.                                 |
-| `access`      | el de Payload (usuario logueado) | Solo para el global propio.                                                            |
+| Opción        | Por defecto                 | Qué                                                                                    |
+| ------------- | --------------------------- | -------------------------------------------------------------------------------------- |
+| `global`      | —                           | Slug de un global existente donde agregar los campos. Si no existe, falla al arrancar. |
+| `slug`        | `analytics`                 | Slug del global propio (sin `global`).                                                 |
+| `group`       | —                           | Nombre de un grupo que envuelve los dos campos.                                        |
+| `labels`      | inglés y español            | Etiquetas, descripciones y mensajes de error.                                          |
+| `afterChange` | —                           | Hooks del global, por ejemplo para revalidar la caché.                                 |
+| `access`      | quien puede entrar al admin | Solo para el global propio.                                                            |
 
 Para ponerlos donde quieras (una pestaña, otro grupo), usa `analyticsFields(labels)` en tu propio global.
 

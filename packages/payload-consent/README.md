@@ -5,7 +5,7 @@ Consentimiento de cookies para un sitio con Payload: la decisión del visitante 
 - **Categorías configurables** (`analytics`, `marketing`…). Las cookies estrictamente necesarias no piden consentimiento y no se listan.
 - **Versión de política**: si cambia `policyVersion`, las decisiones anteriores dejan de valer y el banner vuelve a preguntar.
 - **Log sin datos personales**: una fila por decisión con un id aleatorio, que es el mismo que queda en la cookie del visitante, las opciones y la versión. No guarda IP ni huella.
-- **Cerrado a la API**: las filas solo se crean por el endpoint `POST /api/consent-logs/record`, que acota los valores y responde solo el `id`. Nadie las edita; leerlas y borrarlas requiere sesión.
+- **Cerrado a la API**: las filas solo se crean por el endpoint `POST /api/consent-logs/record`, que acota los valores y responde solo el `id`. Nadie las edita; leerlas y borrarlas es solo para quien puede entrar al admin.
 
 El sitio decide qué hace con el consentimiento (cargar GA, un pixel, Consent Mode): el paquete le da el estado.
 
@@ -96,15 +96,15 @@ Sin `/ui`, `useConsent()` (`/react`) da el estado y las acciones para un banner 
 
 **`consentPlugin`**:
 
-| Opción           | Por defecto                | Qué                                                                        |
-| ---------------- | -------------------------- | -------------------------------------------------------------------------- |
-| `consent`        | —                          | La definición de `defineConsent`.                                          |
-| `slug`           | `consent-logs`             | Slug de la colección.                                                      |
-| `endpointPath`   | `/record`                  | Path del endpoint bajo la colección.                                       |
-| `rateLimit`      | sin límite                 | `(req) => boolean`: `true` responde 429.                                   |
-| `access`         | el de Payload (con sesión) | `read` y `delete`. Crear y editar por API están siempre cerrados.          |
-| `categoryLabels` | la clave                   | Rótulo de cada categoría en el admin.                                      |
-| `overrides`      | —                          | Cualquier otra opción de la colección (labels, grupo del admin), al final. |
+| Opción           | Por defecto          | Qué                                                                        |
+| ---------------- | -------------------- | -------------------------------------------------------------------------- |
+| `consent`        | —                    | La definición de `defineConsent`.                                          |
+| `slug`           | `consent-logs`       | Slug de la colección.                                                      |
+| `endpointPath`   | `/record`            | Path del endpoint bajo la colección.                                       |
+| `rateLimit`      | sin límite           | `(req) => boolean`: `true` responde 429.                                   |
+| `access`         | quien entra al admin | `read` y `delete`. Crear y editar por API están siempre cerrados.          |
+| `categoryLabels` | la clave             | Rótulo de cada categoría en el admin.                                      |
+| `overrides`      | —                    | Cualquier otra opción de la colección (labels, grupo del admin), al final. |
 
 **`getConsent(consent)`** (`/next`): la decisión desde la cookie del request, o `null`.
 

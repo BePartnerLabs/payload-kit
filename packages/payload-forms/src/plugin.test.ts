@@ -1,6 +1,6 @@
 import type { Block, Field } from 'payload'
 import { describe, expect, it } from 'vitest'
-import { secureFormBuilder } from './index.js'
+import { adminOnly, secureFormBuilder } from './index.js'
 
 const textBlock: Block = { slug: 'text', fields: [{ name: 'name', type: 'text' }] }
 const messageBlock: Block = { slug: 'message', fields: [] }
@@ -34,10 +34,38 @@ describe('secureFormBuilder', () => {
     ])
   })
 
-  it('closes forms to the API unless the site decides', () => {
-    const closed = secureFormBuilder().formOverrides?.access?.read as (a: unknown) => boolean
-    expect(closed({ req: { user: null } })).toBe(false)
-    expect(closed({ req: { user: { id: 1 } } })).toBe(true)
+  it('adminOnly follows the rule of the admin panel, not just a session', async () => {
+    const can = (user: unknown, admin?: (a: { req: { user: { role?: string } } }) => boolean) =>
+      adminOnly({
+        req: {
+          user,
+          payload: {
+            config: { admin: { user: 'users' } },
+            collections: {
+              users: { config: { access: { admin } } },
+              customers: { config: { access: {} } },
+            },
+          },
+        },
+      } as unknown as Parameters<typeof adminOnly>[0])
+    expect(await can(null)).toBe(false)
+    expect(await can({ collection: 'users' })).toBe(true)
+    expect(await can({ collection: 'customers' })).toBe(false)
+    // Customers in the same collection, told apart by role.
+    const byRole = ({ req }: { req: { user: { role?: string } } }) => req.user.role === 'admin'
+    expect(await can({ collection: 'users', role: 'customer' }, byRole)).toBe(false)
+    expect(await can({ collection: 'users', role: 'admin' }, byRole)).toBe(true)
+  })
+
+  it('closes forms and submissions to who is not an admin, unless the site decides', () => {
+    const { formOverrides, formSubmissionOverrides } = secureFormBuilder()
+    expect(formOverrides?.access).toEqual({
+      create: adminOnly,
+      read: adminOnly,
+      update: adminOnly,
+      delete: adminOnly,
+    })
+    expect(formSubmissionOverrides?.access).toMatchObject({ read: adminOnly, delete: adminOnly })
     const open = secureFormBuilder({ formOverrides: { access: { read: () => true } } })
     const openRead = open.formOverrides?.access?.read as () => boolean
     expect(openRead()).toBe(true)

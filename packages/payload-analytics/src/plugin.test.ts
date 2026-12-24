@@ -12,7 +12,10 @@ describe('analyticsPlugin', () => {
   it('creates its own global, closed by default', async () => {
     const [own] = await run({})
     expect(own?.slug).toBe('analytics')
-    expect(own?.access).toEqual({})
+    expect(Object.keys(own?.access ?? {})).toEqual(['read', 'update'])
+    const read = () => true
+    const [open] = await run({ access: { read } })
+    expect(open?.access?.read).toBe(read)
     expect(names(own)).toEqual(['ga4MeasurementId', 'metaPixelId'])
   })
 

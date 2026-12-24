@@ -36,8 +36,8 @@ plugins: [
 
 `secureFormBuilder` devuelve las opciones de `formBuilderPlugin`: el sitio sigue llamando al plugin con su versión y sus campos propios.
 
-- **Sin `create` público** en `form-submissions`, aunque el sitio lo abra: los envíos entran por `POST /api/form-submissions/submit`. Read, update y delete quedan para usuarios logueados (update cerrado), salvo que el sitio los defina.
-- **`forms` cerrado a la API** salvo que el sitio defina su `read`: un formulario guarda los correos de notificación. La página lo lee en el servidor con `getPublicForm(payload, id)`, que devuelve solo lo que necesita (título, campos, botón, confirmación, `requiresConsent`).
+- **Sin `create` público** en `form-submissions`, aunque el sitio lo abra: los envíos entran por `POST /api/form-submissions/submit`. Read y delete quedan para quien puede entrar al admin (`adminOnly`) y update cerrado, salvo que el sitio los defina. Tener sesión no basta: en una tienda los compradores también la tienen.
+- **`forms` solo para quien entra al admin** (`adminOnly`), salvo que el sitio defina su `access`: un formulario guarda los correos de notificación. La página lo lee en el servidor con `getPublicForm(payload, id)`, que devuelve solo lo que necesita (título, campos, botón, confirmación, `requiresConsent`).
 - **Consentimiento.** `requiresConsent` en el formulario: la página muestra una casilla obligatoria `consent`, el endpoint la exige y cada envío guarda `consentGiven` y `consentAt` (solo lectura) como prueba.
 - **En el admin, por campo:** tipo de valor en los de texto (texto, teléfono, web), texto de ejemplo y autocompletar del navegador elegido de una lista (un token mal escrito falla en silencio). Etiquetas en inglés y español (`labels`).
 - Agregarlo necesita una migración: columnas nuevas en `forms`, en sus bloques y en `form-submissions`.
@@ -86,11 +86,11 @@ formBuilderPlugin(
 La colección la define el sitio, privada:
 
 ```ts
-import { DEFAULT_ATTACHMENT_TYPES } from '@be-partner-labs/payload-forms'
+import { adminOnly, DEFAULT_ATTACHMENT_TYPES } from '@be-partner-labs/payload-forms'
 
 export const FormAttachments: CollectionConfig = {
   slug: 'form-attachments',
-  access: { read: ({ req }) => Boolean(req.user) },
+  access: { read: adminOnly }, // no basta con tener sesión
   upload: {
     // Con mimeTypes, Payload también revisa el contenido (un PDF mal formado no entra).
     mimeTypes: DEFAULT_ATTACHMENT_TYPES,
