@@ -71,7 +71,7 @@ pnpm sandbox:dev # Payload local con los paquetes del repo, ver sandbox/README.m
 
 1. Cada PR que cambia un paquete suma un changeset: `pnpm changeset`.
 2. Con changesets pendientes, `version.yml` abre (y mantiene al día) el PR «chore: version packages», que sube las versiones y escribe los `CHANGELOG.md`. **Mergear ese PR antes de publicar**: un release publica lo que hay en `main`. Lo abre el `GITHUB_TOKEN`, así que no corre el CI: solo cambia versiones y CHANGELOG, que ya pasaron CI en sus PRs.
-3. El borrador del release se arma solo: tag y título `v<versión>` de los `package.json` (`scripts/kit-version.mjs`) y, arriba, la tabla con la versión y los cambios de cada paquete, sacados de su CHANGELOG. Si quedan changesets sin aplicar, la tabla lo avisa. Se rehace en cada push a `main`: no se edita a mano.
+3. El borrador del release se arma solo: tag y título `v<versión>` de los `package.json` (`scripts/kit-version.mjs`) y, arriba, la tabla con la versión y los cambios de cada paquete, sacados de su CHANGELOG. Si quedan changesets sin aplicar, la tabla lo avisa. Se rehace en cada push a `main` hasta que esa versión se publica: no se edita a mano.
 4. Al publicar el release, `publish.yml` revisa que el tag sea la versión de los paquetes (si no, falla sin publicar) y `publish.yml` publica en npm las versiones que todavía no están, con trusted publishing (OIDC, sin token) y provenance.
 5. Aprobar en npmjs.com las versiones que quedan _staged_ y revisar el resumen del workflow: lista cada paquete como publicado, ya publicado o fallido.
 

@@ -2,6 +2,7 @@ name: release-draft
 # The draft is named after the packages' shared version (scripts/kit-version.mjs), so the
 # release tag always matches what publish uploads, and it carries a table of each package's
 # version and changes (packages-table), rebuilt on every push: never edit it by hand.
+# Once that version is published there is nothing to draft until the next version PR.
 on:
   push:
     branches: [main]
@@ -15,12 +16,21 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.kit.outputs.version }}
+      published: ${{ steps.kit.outputs.published }}
     steps:
       - uses: actions/checkout@v7
       - id: kit
-        run: echo "version=$(node scripts/kit-version.mjs)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node scripts/kit-version.mjs)
+          PUBLISHED=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq "any(.[]; .tag_name == \"v$VERSION\" and (.draft | not))")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "published=$PUBLISHED" >> "$GITHUB_OUTPUT"
   release:
     needs: version
+    if: needs.version.outputs.published == 'false'
     uses: BePartnerLabs/centralized-workflows/.github/workflows/release-drafter.yml@v1
     with:
       version: ${{ needs.version.outputs.version }}
