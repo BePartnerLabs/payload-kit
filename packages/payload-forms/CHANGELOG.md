@@ -1,5 +1,15 @@
 # @be-partner-labs/payload-forms
 
+## 0.12.0
+
+### Minor Changes
+
+- 651ecdd: Attachments: the submit endpoint takes multipart (`_payload` plus one part per file) when `attachments` is on, validates everything before storing anything (count, size, the real type by the bytes, the field's `mimeTypes`), refuses a collection anonymous visitors can read, and hands the files to the Form Builder's own upload hook, which stores them in the site's collection. `useFormSubmission` sends files as multipart with upload progress, and sends again once when the network fails. New `sniffMimeType` and `matchesMimeType`.
+
+### Patch Changes
+
+- d79a963: Fixes: `useFormSubmission` leaves the honeypot and Turnstile's input out of the fields (`new FormData(form)` was refused as `unknownField`); a checkbox sent as `"on"` is checked for validation and storage alike, so consent is no longer stored as not given; `reset()` keeps the render time, so a quick retry isn't dropped as a script. New `createSubmitRoute` runs the registered submit endpoint as a Next route handler, outside `/api`. A test checks that `afterSubmit` runs after the commit. The create keeps the visitor's locale (`useFormSubmission({ locale })` sends `?locale=`), so the Form Builder's e-mails go out in the page language.
+
 ## 0.11.0
 
 ### Minor Changes

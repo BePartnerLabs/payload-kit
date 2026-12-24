@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-hello",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Plugin mínimo de Payload para probar el pipeline de publicación de payload-kit.",
   "type": "module",
   "license": "MIT",

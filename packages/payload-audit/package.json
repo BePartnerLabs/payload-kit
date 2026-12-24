@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-audit",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Auditoría de seguridad de la config de Payload, para correr en el CI del sitio: accesos públicos no declarados, campos sensibles legibles, endpoints sin revisar y config global.",
   "type": "module",
   "license": "MIT",
