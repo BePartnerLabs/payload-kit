@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-consent
 
+## 0.13.0
+
+### Minor Changes
+
+- 4a91554: By default only who may enter the admin panel can read or delete the consent log, not any logged-in user. The `access` option still wins.
+
 ## 0.12.2
 
 ### Patch Changes
