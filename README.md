@@ -1,23 +1,25 @@
 # payload-kit
 
+[![tests](https://github.com/BePartnerLabs/payload-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BePartnerLabs/payload-kit/actions/workflows/ci.yml?query=branch%3Amain)
+
 Paquetes `@be-partner-labs/payload-*`: plugins y piezas reutilizables para sitios Payload CMS, hechos por [Be Partner Labs](https://bepartnerlabs.com).
 Se publican en npm, todos con la misma versión (changesets). Licencia MIT.
 
 ## Paquetes
 
-| Paquete                                                                            | Qué hace                                                                         |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [`@be-partner-labs/payload-redirects`](packages/payload-redirects)                 | Redirects 301/302 con rutas normalizadas y tabla para el proxy                   |
-| [`@be-partner-labs/payload-seo`](packages/payload-seo)                             | JSON-LD, metadata de Next y plugin SEO oficial con defaults                      |
-| [`@be-partner-labs/payload-security`](packages/payload-security)                   | Tope de lecturas anónimas, rate limit y rutas ocultas tras el login              |
-| [`@be-partner-labs/payload-audit`](packages/payload-audit)                         | Auditoría de accesos y endpoints de la config, en el CI del sitio                |
-| [`@be-partner-labs/payload-site-texts`](packages/payload-site-texts)               | Textos fijos del sitio editables desde `/admin`, con validación y caché          |
-| [`@be-partner-labs/payload-consent`](packages/payload-consent)                     | Consentimiento de cookies con log de prueba y lectura en el servidor             |
-| [`@be-partner-labs/payload-proposals`](packages/payload-proposals)                 | Propuestas de diseño en producción, solo con sesión del admin                    |
-| [`@be-partner-labs/payload-analytics`](packages/payload-analytics)                 | Tags de medición (GA4, Meta Pixel) y eventos web, tras el consentimiento         |
-| [`@be-partner-labs/payload-forms`](packages/payload-forms)                         | Form Builder a prueba de bots: validación compartida, antibots y origen del lead |
-| [`@be-partner-labs/payload-cloudflare-images`](packages/payload-cloudflare-images) | Recortes, calidad y formato con Cloudflare Image Transformations                 |
-| [`@be-partner-labs/payload-hello`](packages/payload-hello)                         | Plugin mínimo de prueba del pipeline de publicación                              |
+| Paquete                                                                            | Qué hace                                                                         | Última publicada                                                                                                                                                      |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@be-partner-labs/payload-redirects`](packages/payload-redirects)                 | Redirects 301/302 con rutas normalizadas y tabla para el proxy                   | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-redirects?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-redirects)                 |
+| [`@be-partner-labs/payload-seo`](packages/payload-seo)                             | JSON-LD, metadata de Next y plugin SEO oficial con defaults                      | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-seo?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-seo)                             |
+| [`@be-partner-labs/payload-security`](packages/payload-security)                   | Tope de lecturas anónimas, rate limit y rutas ocultas tras el login              | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-security?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-security)                   |
+| [`@be-partner-labs/payload-audit`](packages/payload-audit)                         | Auditoría de accesos y endpoints de la config, en el CI del sitio                | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-audit?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-audit)                         |
+| [`@be-partner-labs/payload-site-texts`](packages/payload-site-texts)               | Textos fijos del sitio editables desde `/admin`, con validación y caché          | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-site-texts?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-site-texts)               |
+| [`@be-partner-labs/payload-consent`](packages/payload-consent)                     | Consentimiento de cookies con log de prueba y lectura en el servidor             | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-consent?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-consent)                     |
+| [`@be-partner-labs/payload-proposals`](packages/payload-proposals)                 | Propuestas de diseño en producción, solo con sesión del admin                    | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-proposals?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-proposals)                 |
+| [`@be-partner-labs/payload-analytics`](packages/payload-analytics)                 | Tags de medición (GA4, Meta Pixel) y eventos web, tras el consentimiento         | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-analytics?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-analytics)                 |
+| [`@be-partner-labs/payload-forms`](packages/payload-forms)                         | Form Builder a prueba de bots: validación compartida, antibots y origen del lead | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-forms?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-forms)                         |
+| [`@be-partner-labs/payload-cloudflare-images`](packages/payload-cloudflare-images) | Recortes, calidad y formato con Cloudflare Image Transformations                 | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-cloudflare-images?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-cloudflare-images) |
+| [`@be-partner-labs/payload-hello`](packages/payload-hello)                         | Plugin mínimo de prueba del pipeline de publicación                              | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-hello?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-hello)                         |
 
 Cada paquete tiene un `README.md` (uso) y un `REQUIREMENTS.md` (qué tiene que tener el sitio que lo instala).
 
