@@ -6,19 +6,24 @@ import {
   type RedirectEntry,
 } from './buildRedirectEntries.js'
 
+export type LivePages = {
+  collection: string
+  /** Read each locale when slugs are localized. */
+  locales?: string[]
+  /** Public path of a document. Default `/<slug>`, whatever the collection. */
+  pathOf?: (doc: Record<string, unknown>) => string | null
+  /** Fields read per document; a custom `pathOf` that needs more passes them here. Default `{ slug: true }`. */
+  select?: SelectType
+}
+
 export type GetRedirectEntriesOptions = Omit<BuildRedirectEntriesOptions, 'livePaths'> & {
   /** Slug of the redirects collection. Default `redirects`. */
   redirectsCollection?: string
-  /** Published pages a redirect must never shadow. Omit to skip the check. */
-  livePages?: {
-    collection: string
-    /** Read each locale when slugs are localized. */
-    locales?: string[]
-    /** Public path of a page. Default `/<slug>`. */
-    pathOf?: (doc: Record<string, unknown>) => string | null
-    /** Fields read per page; a custom `pathOf` that needs more passes them here. Default `{ slug: true }`. */
-    select?: SelectType
-  }
+  /**
+   * Published pages a redirect must never shadow: one collection, or a list when
+   * several have public pages. Omit to skip the check.
+   */
+  livePages?: LivePages | LivePages[]
 }
 
 const slugPath = (doc: Record<string, unknown>) =>
@@ -26,18 +31,13 @@ const slugPath = (doc: Record<string, unknown>) =>
 
 const getLivePaths = async (
   payload: Payload,
-  {
-    collection,
-    locales,
-    pathOf = slugPath,
-    select = { slug: true },
-  }: NonNullable<GetRedirectEntriesOptions['livePages']>,
+  { collection, locales, pathOf = slugPath, select = { slug: true } }: LivePages,
   normalizePath: BuildRedirectEntriesOptions['normalizePath'],
-): Promise<Set<string>> => {
+): Promise<string[]> => {
   const slug = collection as CollectionSlug
   const hasDrafts = Boolean(payload.collections[slug]?.config.versions?.drafts)
   const where: Where | undefined = hasDrafts ? { _status: { equals: 'published' } } : undefined
-  const paths = new Set<string>()
+  const paths: string[] = []
 
   for (const locale of locales ?? [undefined]) {
     const { docs } = await payload.find({
@@ -52,7 +52,7 @@ const getLivePaths = async (
     })
     for (const doc of docs) {
       const path = pathOf(doc as Record<string, unknown>)
-      if (path) paths.add(normalizePath(path).path)
+      if (path) paths.push(normalizePath(path).path)
     }
   }
 
@@ -64,19 +64,19 @@ export const getRedirectEntries = async (
   payload: Payload,
   { redirectsCollection = 'redirects', livePages, ...options }: GetRedirectEntriesOptions,
 ): Promise<RedirectEntry[]> => {
-  const [{ docs }, livePaths] = await Promise.all([
+  const [{ docs }, ...livePaths] = await Promise.all([
     payload.find({
       collection: redirectsCollection as CollectionSlug,
       depth: 1,
       limit: 0,
       pagination: false,
     }),
-    livePages ? getLivePaths(payload, livePages, options.normalizePath) : undefined,
+    ...[livePages ?? []].flat().map((live) => getLivePaths(payload, live, options.normalizePath)),
   ])
 
   return buildRedirectEntries(docs as unknown as RedirectDoc[], {
     onSkip: (reason) => payload.logger.warn(reason),
     ...options,
-    livePaths,
+    livePaths: new Set(livePaths.flat()),
   })
 }

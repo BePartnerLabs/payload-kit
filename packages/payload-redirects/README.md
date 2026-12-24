@@ -45,6 +45,17 @@ const entries = await getRedirectEntries(payload, {
 })
 ```
 
+Un redirect nunca tapa una página publicada de `livePages`. Si hay páginas en varias colecciones, pasa una lista, cada una con su ruta:
+
+```ts
+livePages: [
+  { collection: 'pages' },
+  { collection: 'products', pathOf: (doc) => `/products/${doc.slug}` },
+]
+```
+
+Sin `pathOf`, la ruta es `/<slug>` en cualquier colección. Si `pathOf` usa algo más que `slug`, pide esos campos en `select`.
+
 ## Proxy (`/next`)
 
 El proxy no puede importar Payload, así que lee la tabla de un route handler y la guarda en memoria.
@@ -88,12 +99,12 @@ En migraciones y scripts, pasar `context: { disableRevalidate: true }` al escrib
 
 ## Extender
 
-| Qué                                  | Cómo                                                             |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| Textos del admin                     | `labels`                                                         |
-| Grupo, access, hooks de la colección | `overrides`                                                      |
-| URL de un documento referenciado     | `resolvePath`                                                    |
-| Qué cuenta como página publicada     | `livePages.collection`, `locales`, `pathOf`, `select`            |
-| Endpoint, TTL y timeout del lookup   | `createRedirectLookup({ endpoint, ttlMs, timeoutMs })`           |
-| Tag de caché                         | `createRedirectsRoute(fn, { tag })` y `revalidateRedirects(tag)` |
-| Reglas de filtrado propias           | `buildRedirectEntries` es pura: úsala con tus documentos         |
+| Qué                                  | Cómo                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| Textos del admin                     | `labels`                                                                |
+| Grupo, access, hooks de la colección | `overrides`                                                             |
+| URL de un documento referenciado     | `resolvePath`                                                           |
+| Qué cuenta como página publicada     | `livePages` (una o varias): `collection`, `locales`, `pathOf`, `select` |
+| Endpoint, TTL y timeout del lookup   | `createRedirectLookup({ endpoint, ttlMs, timeoutMs })`                  |
+| Tag de caché                         | `createRedirectsRoute(fn, { tag })` y `revalidateRedirects(tag)`        |
+| Reglas de filtrado propias           | `buildRedirectEntries` es pura: úsala con tus documentos                |

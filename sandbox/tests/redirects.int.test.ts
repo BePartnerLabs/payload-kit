@@ -68,4 +68,32 @@ describe('payload-redirects in a real Payload', () => {
     expect(entries).toContainEqual({ from: '/about-us', to: '/about', status: 302 })
     expect(entries.find((entry) => entry.from === '/about')).toBeUndefined()
   })
+
+  it('skips the live pages of several collections, each with its own path', async () => {
+    await payload.create({ collection: 'pages', data: { title: 'Team', slug: 'team' } })
+    await payload.create({
+      collection: 'forms',
+      data: { title: 'survey', confirmationType: 'redirect', redirect: { url: '/' } },
+    })
+    for (const from of ['/team', '/forms/survey', '/survey']) {
+      await payload.create({
+        collection: 'redirects',
+        data: { from, type: '301', to: { type: 'custom', url: '/elsewhere' } },
+      })
+    }
+
+    const entries = await getRedirectEntries(payload, {
+      normalizePath: paths.normalizePath,
+      livePages: [
+        { collection: 'pages' },
+        { collection: 'forms', select: { title: true }, pathOf: (doc) => `/forms/${doc.title}` },
+      ],
+      onSkip: () => {},
+    })
+    const from = entries.map((entry) => entry.from)
+
+    expect(from).toContain('/survey')
+    expect(from).not.toContain('/team')
+    expect(from).not.toContain('/forms/survey')
+  })
 })
