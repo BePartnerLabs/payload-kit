@@ -1,4 +1,5 @@
 import type { Access, Field, GlobalAfterChangeHook, GlobalConfig, Plugin } from 'payload'
+import { adminOnly } from './adminOnly.js'
 import { GA4_ID, META_PIXEL_ID } from './browser/ids.js'
 
 type Labels = Record<string, string>
@@ -42,7 +43,7 @@ export type AnalyticsPluginOptions = {
   /** `afterChange` hooks of the global, e.g. to revalidate the cached ids. */
   afterChange?: GlobalAfterChangeHook[]
   /**
-   * Own global only. Default: Payload's (a logged-in user). The ids are public
+   * Own global only. Default: who may enter the admin panel. The ids are public
    * in the page anyway, but the site reads them on the server (`getAnalyticsIds`).
    */
   access?: { read?: Access; update?: Access }
@@ -109,7 +110,7 @@ export const analyticsPlugin =
     const own: GlobalConfig = withHooks({
       slug,
       label: { en: 'Analytics', es: 'Analítica' },
-      access,
+      access: { read: adminOnly, update: adminOnly, ...access },
       fields,
     })
     return { ...config, globals: [...(config.globals ?? []), own] }

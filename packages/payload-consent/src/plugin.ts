@@ -6,6 +6,7 @@ import type {
   PayloadRequest,
   Plugin,
 } from 'payload'
+import { adminOnly } from './adminOnly.js'
 import type { Consent } from './defineConsent.js'
 
 export type ConsentPluginOptions = {
@@ -20,7 +21,7 @@ export type ConsentPluginOptions = {
    * `@be-partner-labs/payload-security`. Default: no limit.
    */
   rateLimit?: (req: PayloadRequest) => boolean | Promise<boolean>
-  /** Read and delete of the log. Default: Payload's (a logged-in user). Create and update are always closed: rows come only from the endpoint and are never edited. */
+  /** Read and delete of the log. Default: who may enter the admin panel. Create and update are always closed: rows come only from the endpoint and are never edited. */
   access?: { read?: Access; delete?: Access }
   /** Labels of the category checkboxes in the admin. Default: the category key. */
   categoryLabels?: Record<string, string | Record<string, string>>
@@ -78,6 +79,8 @@ export const consentPlugin =
       },
       ...overrides,
       access: {
+        read: adminOnly,
+        delete: adminOnly,
         ...access,
         create: () => false,
         update: () => false,

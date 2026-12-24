@@ -12,4 +12,4 @@ Verificado: 2026-12-17
 
 - Qué herramientas ponen cookies que no son estrictamente necesarias (Google Analytics, pixel de Meta, chat, mapas) y en qué categoría va cada una.
 - El texto de la política de cookies, validado por su asesor legal, y cuándo cambia (cada cambio sube `policyVersion`).
-- Si alguien necesita revisar el log de consentimientos y quién.
+- Si alguien necesita revisar el log de consentimientos y quién. Por defecto, solo quien puede entrar al admin.
