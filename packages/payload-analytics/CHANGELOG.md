@@ -1,5 +1,17 @@
 # @be-partner-labs/payload-analytics
 
+## 0.15.0
+
+### Minor Changes
+
+- a817bd1: Accepts Payload 4 (`4.0.0-beta.15`) as well as 3. Experimental while Payload 4 is in beta: pin its exact version.
+
+### Patch Changes
+
+- Updated dependencies [a817bd1]
+- Updated dependencies [a817bd1]
+  - @be-partner-labs/payload-consent@0.15.0
+
 ## 0.14.0
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @be-partner-labs/payload-forms
 
+## 0.15.0
+
+### Minor Changes
+
+- 5e46590: `consent: false` in `secureFormBuilder` leaves out `requiresConsent`, `consentGiven` and `consentAt`, and the submit endpoint does not handle consent. The default does not change. In a site that already has these columns, turning it off drops them in the migration, with the consent stored so far: back it up first.
+- a817bd1: Accepts Payload 4 (`4.0.0-beta.15`) as well as 3. Experimental while Payload 4 is in beta: pin its exact version.
+
+### Patch Changes
+
+- a817bd1: `versions: false` on the submissions, so Payload 4 does not keep a second copy of each one by default. A Form Builder block given by slug is left as it is.
+
 ## 0.14.0
 
 No changes in this release.

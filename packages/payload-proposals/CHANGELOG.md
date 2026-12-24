@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-proposals
 
+## 0.15.0
+
+### Minor Changes
+
+- a817bd1: Accepts Payload 4 (`4.0.0-beta.15`) as well as 3. Experimental while Payload 4 is in beta: pin its exact version.
+
 ## 0.14.0
 
 No changes in this release.

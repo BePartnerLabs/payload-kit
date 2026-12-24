@@ -1,5 +1,15 @@
 # @be-partner-labs/payload-audit
 
+## 0.15.0
+
+### Minor Changes
+
+- a817bd1: Accepts Payload 4 (`4.0.0-beta.15`) as well as 3. Experimental while Payload 4 is in beta: pin its exact version.
+
+### Patch Changes
+
+- a817bd1: Knows the endpoints Payload 4 adds by itself, so it does not report them as custom.
+
 ## 0.14.0
 
 ### Minor Changes

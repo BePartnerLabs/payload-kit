@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-security",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Seguridad para sitios Payload: tope de lecturas anónimas, rate limit para route handlers y rutas ocultas tras el login.",
   "type": "module",
   "license": "MIT",

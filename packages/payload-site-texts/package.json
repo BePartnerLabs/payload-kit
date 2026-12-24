@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-site-texts",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Textos fijos del sitio (rótulos, botones, mensajes) editables desde /admin, encima de los archivos de mensajes, con validación y caché.",
   "type": "module",
   "license": "MIT",
