@@ -35,7 +35,10 @@ export interface UseFormSubmissionOptions {
   fetch?: typeof fetch
   /**
    * Times to send again when the network fails (not when the server answers
-   * an error), keeping when the form was shown. Default: 1.
+   * an error), keeping when the form was shown. Default: 0. A network error
+   * can also come after the server stored the submission (the answer is what
+   * got lost), so a retry can store it twice and run `afterSubmit` twice.
+   * Never with Turnstile: its token works once.
    */
   retries?: number
 }
@@ -145,7 +148,7 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
 
   const submit = useCallback(
     async (values: Record<string, unknown> | readonly SubmissionEntry[]): Promise<SubmitResult> => {
-      const { form, endpoint, locale, turnstile, fetch: doFetch, retries = 1 } = latest.current
+      const { form, endpoint, locale, turnstile, fetch: doFetch, retries = 0 } = latest.current
       const base = endpoint ?? '/api/form-submissions/submit'
       const url = locale
         ? `${base}${base.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`
@@ -193,8 +196,8 @@ export function useFormSubmission(options: UseFormSubmissionOptions) {
           try {
             reply = await send()
           } catch (error) {
-            // All or nothing: a cut request stored nothing, so it's sent whole again.
-            if (attempt >= retries) throw error
+            // Sent whole again; the token of a used Turnstile wouldn't pass twice.
+            if (attempt >= retries || turnstile?.token) throw error
           }
         }
         if (reply.status >= 200 && reply.status < 300) {

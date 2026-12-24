@@ -171,14 +171,14 @@ describe('useFormSubmission', () => {
     }
   })
 
-  it('sends again once when the network fails, keeping when the form was shown', async () => {
+  it('sends again when the network fails only if the site asks (retries), keeping the render time', async () => {
     let calls = 0
     const fetchMock = vi.fn(async () => {
       calls++
       if (calls === 1) throw new TypeError('Failed to fetch')
       return new Response(JSON.stringify({ ok: true, id: 5 }), { status: 201 })
     })
-    act(() => root.render(<Form form={3} fetch={fetchMock} />))
+    act(() => root.render(<Form form={3} fetch={fetchMock} retries={1} />))
     let result: unknown
     await act(async () => {
       result = await hook.submit({})
@@ -189,6 +189,23 @@ describe('useFormSubmission', () => {
       ([, init]) => JSON.parse(init.body as string).renderedAt,
     )
     expect(bodies[0]).toBe(bodies[1])
+  })
+
+  it('no retry by default, and never with a Turnstile token', async () => {
+    const offline = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    act(() => root.render(<Form form={3} fetch={offline} />))
+    await act(async () => {
+      await hook.submit({})
+    })
+    expect(offline).toHaveBeenCalledTimes(1)
+    act(() => root.render(<Form form={3} fetch={offline} retries={2} turnstile={{ token: 't' }} />))
+    await act(async () => {
+      await hook.submit({})
+    })
+    expect(offline).toHaveBeenCalledTimes(2)
+    expect(hook.error).toBe('network')
   })
 
   it('gives back the issues per field as codes', async () => {
