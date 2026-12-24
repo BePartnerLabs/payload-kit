@@ -1,4 +1,5 @@
 import {
+  createSubmitHandler,
   createSubmitRoute,
   getPublicForm,
   normalizeSubmission,
@@ -289,5 +290,36 @@ describe('payload-forms against a real Form Builder', () => {
     expect(form).toMatchObject({ title: 'Contact', requiresConsent: true })
     expect(form).not.toHaveProperty('emails')
     expect(await getPublicForm(payload, 999_999)).toBeNull()
+    // With `consent: false` there is no `requiresConsent` column to select.
+    expect(await getPublicForm(payload, formId, { extra: ['notAField'] })).toMatchObject({
+      title: 'Contact',
+    })
+  })
+
+  it('consent: false neither asks for the consent nor stores it', async () => {
+    const handler = createSubmitHandler({
+      formsSlug: 'forms',
+      submissionsSlug: 'form-submissions',
+      consent: false,
+    })
+    const res = await handler({
+      payload,
+      user: null,
+      url: 'https://www.example.com/api/form-submissions/submit',
+      headers: new Headers(),
+      json: async () => ({
+        form: formId,
+        ...human,
+        submissionData: [
+          { field: 'name', value: 'Ana' },
+          { field: 'email', value: 'ana@example.cl' },
+        ],
+      }),
+    } as unknown as PayloadRequest)
+    expect(res.status).toBe(201)
+    const { id } = (await res.json()) as { id: number }
+    const stored = await payload.findByID({ collection: 'form-submissions', id })
+    expect(stored.consentGiven).toBeFalsy()
+    expect(stored.consentAt).toBeFalsy()
   })
 })

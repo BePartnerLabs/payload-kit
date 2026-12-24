@@ -24,7 +24,8 @@ const closed: Access = () => false
  *
  * - Submissions: no public create, whatever the site passes; they come in
  *   through `POST /api/<submissions>/submit` (`createSubmitHandler`).
- *   `consentGiven` and `consentAt` are stored with each one. Read and delete are
+ *   `consentGiven` and `consentAt` are stored with each one (`consent: false`
+ *   leaves them out, and `requiresConsent` with them). Read and delete are
  *   for who may enter the admin (`adminOnly`) unless the site sets them.
  * - Forms: `requiresConsent`, and per field a value type (phone, website), a
  *   placeholder and the browser autofill. All access is `adminOnly` unless the
@@ -73,6 +74,7 @@ export function secureFormBuilder(
       fields: ({ defaultFields }) => {
         const fields = forms.fields ? forms.fields({ defaultFields }) : defaultFields
         const withExtras = addAdminExtras(fields, labels)
+        if (options.consent === false) return withExtras
         if (withExtras.some((field) => 'name' in field && field.name === 'requiresConsent')) {
           return withExtras
         }
@@ -107,6 +109,7 @@ export function secureFormBuilder(
       ],
       fields: ({ defaultFields }) => {
         const fields = submissions.fields ? submissions.fields({ defaultFields }) : defaultFields
+        if (options.consent === false) return fields
         const names = new Set(fields.map((field) => ('name' in field ? field.name : undefined)))
         return [
           ...fields,

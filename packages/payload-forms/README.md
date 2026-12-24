@@ -38,7 +38,7 @@ plugins: [
 
 - **Sin `create` público** en `form-submissions`, aunque el sitio lo abra: los envíos entran por `POST /api/form-submissions/submit`. Read y delete quedan para quien puede entrar al admin (`adminOnly`) y update cerrado, salvo que el sitio los defina. Tener sesión no basta: en una tienda los compradores también la tienen.
 - **`forms` solo para quien entra al admin** (`adminOnly`), salvo que el sitio defina su `access`: un formulario guarda los correos de notificación. La página lo lee en el servidor con `getPublicForm(payload, id)`, que devuelve solo lo que necesita (título, campos, botón, confirmación, `requiresConsent`).
-- **Consentimiento.** `requiresConsent` en el formulario: la página muestra una casilla obligatoria `consent`, el endpoint la exige y cada envío guarda `consentGiven` y `consentAt` (solo lectura) como prueba.
+- **Consentimiento.** `requiresConsent` en el formulario: la página muestra una casilla obligatoria `consent`, el endpoint la exige y cada envío guarda `consentGiven` y `consentAt` (solo lectura) como prueba. Si el sitio no lo usa, `consent: false` no agrega esos campos y el endpoint ni lo exige ni lo guarda.
 - **En el admin, por campo:** tipo de valor en los de texto (texto, teléfono, web), texto de ejemplo y autocompletar del navegador elegido de una lista (un token mal escrito falla en silencio). Etiquetas en inglés y español (`labels`).
 - Agregarlo necesita una migración: columnas nuevas en `forms`, en sus bloques y en `form-submissions`.
 
@@ -111,16 +111,17 @@ En orden: rate limit (429) → honeypot y tiempo (201 sin guardar nada) → Turn
 
 `afterSubmit` corre con el envío ya guardado: el create usa su propio request y su propia transacción, con commit antes de seguir. Por eso los hooks de `form-submissions` del sitio no reciben el request del visitante (headers, IP); lo que necesiten de él va en `afterSubmit`, que sí recibe `req`. Si uno falla, por ejemplo porque el CRM está caído, queda en el log y no deshace el envío. Los correos del form-builder siguen saliendo como siempre.
 
-| Opción            | Por defecto      | Qué                                                                  |
-| ----------------- | ---------------- | -------------------------------------------------------------------- |
-| `rateLimit`       | —                | `(req) => boolean`: true rechaza con 429. El limitador es del sitio. |
-| `turnstileSecret` | —                | El secret, o una función que lo lee. Sin secret, Turnstile apagado.  |
-| `minFillMs`       | 3000             | Más rápido que esto es un script.                                    |
-| `limits`          | 200 / 5000       | Largo máximo de texto y textarea.                                    |
-| `leadOrigin`      | `utm_*`          | Opciones de `leadOrigin`, o `false` para no guardarlo.               |
-| `afterSubmit`     | —                | `({ payload, req, submission, form }) => …`, después de guardar.     |
-| `path`            | `/submit`        | Ruta del endpoint en la colección de envíos.                         |
-| `labels`          | inglés y español | Etiquetas del admin.                                                 |
+| Opción            | Por defecto      | Qué                                                                        |
+| ----------------- | ---------------- | -------------------------------------------------------------------------- |
+| `rateLimit`       | —                | `(req) => boolean`: true rechaza con 429. El limitador es del sitio.       |
+| `turnstileSecret` | —                | El secret, o una función que lo lee. Sin secret, Turnstile apagado.        |
+| `minFillMs`       | 3000             | Más rápido que esto es un script.                                          |
+| `limits`          | 200 / 5000       | Largo máximo de texto y textarea.                                          |
+| `leadOrigin`      | `utm_*`          | Opciones de `leadOrigin`, o `false` para no guardarlo.                     |
+| `consent`         | `true`           | `false`: sin los campos de consentimiento, ni en `forms` ni en los envíos. |
+| `afterSubmit`     | —                | `({ payload, req, submission, form }) => …`, después de guardar.           |
+| `path`            | `/submit`        | Ruta del endpoint en la colección de envíos.                               |
+| `labels`          | inglés y español | Etiquetas del admin.                                                       |
 
 Si el sitio corre `payload-audit`, el endpoint va en `reviewedEndpoints` (es público a propósito).
 
