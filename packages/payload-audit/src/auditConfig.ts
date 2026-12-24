@@ -1,5 +1,5 @@
 import type { SanitizedConfig } from 'payload'
-import { anonymousReq, type Evaluation, evaluate, RANK } from './access.js'
+import { anonymousReq, configPayload, type Evaluation, evaluate, RANK } from './access.js'
 import { customEndpoints } from './endpoints.js'
 import { auditMcp } from './mcp.js'
 import type {
@@ -40,6 +40,7 @@ export type FieldLike = {
 export type EntityLike = {
   slug: string
   auth?: unknown
+  versions?: unknown
   access?: Partial<Record<Operation, unknown>>
   flattenedFields?: FieldLike[]
 }
@@ -93,11 +94,12 @@ export const auditConfig = async (
   const anonymousLevels = new Map<string, AccessLevel>()
   const anonymousWrites = new Set<string>()
 
+  const payload = options.payload ?? configPayload(resolved)
   const actors: Actor[] = [
-    { name: '', req: anonymousReq(options.payload), allowed: declared, own: declared },
+    { name: '', req: anonymousReq(payload), allowed: declared, own: declared },
     ...Object.entries(options.personas ?? {}).map(([name, persona]) => ({
       name,
-      req: anonymousReq(options.payload, persona),
+      req: anonymousReq(payload, persona),
       allowed: merge(declared, persona.allowed),
       own: persona.allowed ?? {},
     })),
@@ -124,13 +126,16 @@ export const auditConfig = async (
 
     for (const op of operations) {
       const target = `${prefix}${entity.slug}.${op}`
-      const result = await evaluate(entity.access?.[op], { req: actor.req })
+      const result: Evaluation =
+        op === 'readVersions' && !entity.versions
+          ? { level: 'closed' }
+          : await evaluate(entity.access?.[op], { req: actor.req })
       if (reportError(target, result)) continue
       const want = actor.allowed[entity.slug]?.[op] ?? 'closed'
       const anonymous = anonymousLevels.get(`${entity.slug}.${op}`)
       if (!actor.name) anonymousLevels.set(`${entity.slug}.${op}`, result.level)
       if (result.level !== 'closed') {
-        if (op === 'read') readable = true
+        if (op === 'read' || op === 'readVersions') readable = true
         if (op === 'create' || op === 'update') writable.push(op)
       }
 
@@ -138,7 +143,7 @@ export const auditConfig = async (
         if (anonymous && RANK[anonymous] >= RANK[result.level]) continue
         findings.push({
           code: actor.name ? 'persona-access' : 'public-access',
-          severity: op === 'read' && !entity.auth ? 'high' : 'critical',
+          severity: (op === 'read' || op === 'readVersions') && !entity.auth ? 'high' : 'critical',
           target,
           message: `${who} gets "${result.level}" ${op} access; declared "${want}". Close it, or declare it in \`${where}\` if it is on purpose.`,
         })
@@ -240,10 +245,10 @@ export const auditConfig = async (
 
   for (const actor of actors) {
     for (const collection of resolved.collections as unknown as EntityLike[]) {
-      await auditEntity(collection, ['read', 'create', 'update', 'delete'], actor)
+      await auditEntity(collection, ['read', 'readVersions', 'create', 'update', 'delete'], actor)
     }
     for (const global of resolved.globals as unknown as EntityLike[]) {
-      await auditEntity(global, ['read', 'update'], actor)
+      await auditEntity(global, ['read', 'readVersions', 'update'], actor)
     }
   }
 

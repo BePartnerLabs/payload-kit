@@ -43,23 +43,25 @@ it('has no access holes', async () => {
 | `expectation-stale`         | low           | Lo declarado es más abierto que la config, o el slug ya no existe.                                                                                                                                                                     |
 | `endpoint-review-stale`     | low           | Un endpoint revisado que ya no existe.                                                                                                                                                                                                 |
 
-Cada acceso queda en uno de tres niveles: `closed` (`false`), `filtered` (devuelve una query, p. ej. `{ _status: { equals: 'published' } }`) y `open` (`true` o una query vacía). Lo no declarado se espera `closed`. Colecciones: `read`, `create`, `update`, `delete`. Globals: `read`, `update`. También se auditan las colecciones que agregan los plugins y las internas de Payload.
+Cada acceso queda en uno de tres niveles: `closed` (`false`), `filtered` (devuelve una query, p. ej. `{ _status: { equals: 'published' } }`) y `open` (`true` o una query vacía). Lo no declarado se espera `closed`. Colecciones: `read`, `readVersions`, `create`, `update`, `delete`. Globals: `read`, `readVersions`, `update`. También se auditan las colecciones que agregan los plugins y las internas de Payload.
 
-Los campos sensibles solo se revisan si la colección se puede leer. Un campo `hidden` o con `access.read` cerrado (propio o de su group) no cuenta.
+`readVersions` cuenta solo con `versions` activado. **Si no se define, Payload deja leer las versiones, con los borradores sin publicar, a cualquiera con sesión**, aunque `read` esté cerrado o filtrado. Si los clientes tienen cuenta, declara una persona con sesión (ver «Personas»): sin ella solo se audita al visitante sin sesión y esto no aparece.
+
+Los campos sensibles solo se revisan si la colección o sus versiones se pueden leer. Un campo `hidden` o con `access.read` cerrado (propio o de su group) no cuenta.
 
 ## Opciones
 
-| Opción              | Qué                                                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `public`            | Por slug, qué puede hacer el visitante a propósito: `{ read?, create?, update?, delete? }` con `'filtered'` u `'open'`.   |
-| `reviewedEndpoints` | `'<slug>:<MÉTODO> <path>'` (o `'root:…'` para los de la config) → por qué está bien.                                      |
-| `sensitiveFields`   | Nombres extra de campos sensibles.                                                                                        |
-| `allowFields`       | Campos sensibles públicos a propósito: `'<slug>.<path>'`, p. ej. `'team.contact.email'`.                                  |
-| `allow`             | `{ graphQL?: true, emptyCsrf?: true }` para lo que el sitio mantiene a propósito.                                         |
-| `personas`          | Otros visitantes por nombre: `{ user?, query?, context?, allowed? }`. Ver «Personas».                                     |
-| `privilegedFields`  | Campos que solo un admin puede escribir. Default `['roles']`.                                                             |
-| `mcp`               | `{ expose?: { [slug]: ('find' \| 'create' \| 'update' \| 'delete')[] }, tools?: string[] }`. Ver «MCP».                   |
-| `payload`           | Una instancia de Payload, para funciones de acceso que consultan `req.payload`. Sin ella se reportan como `access-error`. |
+| Opción              | Qué                                                                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public`            | Por slug, qué puede hacer el visitante a propósito: `{ read?, readVersions?, create?, update?, delete? }` con `'filtered'` u `'open'`.                                             |
+| `reviewedEndpoints` | `'<slug>:<MÉTODO> <path>'` (o `'root:…'` para los de la config) → por qué está bien.                                                                                               |
+| `sensitiveFields`   | Nombres extra de campos sensibles.                                                                                                                                                 |
+| `allowFields`       | Campos sensibles públicos a propósito: `'<slug>.<path>'`, p. ej. `'team.contact.email'`.                                                                                           |
+| `allow`             | `{ graphQL?: true, emptyCsrf?: true }` para lo que el sitio mantiene a propósito.                                                                                                  |
+| `personas`          | Otros visitantes por nombre: `{ user?, query?, context?, allowed? }`. Ver «Personas».                                                                                              |
+| `privilegedFields`  | Campos que solo un admin puede escribir. Default `['roles']`.                                                                                                                      |
+| `mcp`               | `{ expose?: { [slug]: ('find' \| 'create' \| 'update' \| 'delete')[] }, tools?: string[] }`. Ver «MCP».                                                                            |
+| `payload`           | Una instancia de Payload, para funciones de acceso que consultan `req.payload`. Sin ella solo tienen `config` y `collections`; si usan otra cosa, se reportan como `access-error`. |
 
 ## Personas
 
