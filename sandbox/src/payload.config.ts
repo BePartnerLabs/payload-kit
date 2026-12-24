@@ -12,6 +12,7 @@ import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
+import { FormAttachments } from './collections/FormAttachments'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Submissions } from './collections/Submissions'
@@ -30,7 +31,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? '',
   admin: { user: Users.slug, importMap: { baseDir: dirname } },
-  collections: [Users, Pages, Submissions, Media],
+  collections: [Users, Pages, Submissions, Media, FormAttachments],
   editor: lexicalEditor(),
   db: sqliteAdapter({
     client: { url: process.env.DATABASE_URL ?? `file:${path.resolve(dirname, '../sandbox.db')}` },

@@ -13,8 +13,9 @@ export const setRateLimited = (value: boolean) => {
 }
 
 export const forms = secureFormBuilder(
-  { fields: { payment: false } },
+  { fields: { payment: false, upload: true }, uploadCollections: ['form-attachments'] },
   {
+    attachments: true,
     rateLimit: () => limited,
     // No Turnstile in the sandbox: no secret, check off.
     turnstileSecret: () => undefined,

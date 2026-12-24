@@ -8,12 +8,14 @@ export {
   type TurnstileOptions,
   verifyTurnstile,
 } from './antibot.js'
+export { DEFAULT_ATTACHMENT_TYPES, matchesMimeType, sniffMimeType } from './files.js'
 export { DEFAULT_LEAD_COOKIES, type LeadOriginOptions, leadOrigin } from './leadOrigin.js'
 export { normalizePhone, normalizeSubmission, normalizeWebsite } from './normalize.js'
 export { type SecureFormsOptions, secureFormBuilder } from './plugin.js'
 export { getPublicForm, PUBLIC_FORM_FIELDS } from './publicForm.js'
 export {
   type AfterSubmit,
+  type AttachmentOptions,
   CONSENT_FIELD,
   clientIp,
   createSubmitHandler,

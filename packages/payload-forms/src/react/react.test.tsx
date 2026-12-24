@@ -125,6 +125,72 @@ describe('useFormSubmission', () => {
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe('/forms/submit?x=1&locale=es')
   })
 
+  it('sends files as multipart with upload progress', async () => {
+    const sentBodies: FormData[] = []
+    class FakeXhr {
+      status = 0
+      responseText = ''
+      upload: {
+        onprogress?: (event: { lengthComputable: boolean; loaded: number; total: number }) => void
+      } = {}
+      onload?: () => void
+      onerror?: () => void
+      url = ''
+      open(_method: string, url: string) {
+        this.url = url
+      }
+      send(body: FormData) {
+        sentBodies.push(body)
+        this.upload.onprogress?.({ lengthComputable: true, loaded: 50, total: 100 })
+        this.status = 201
+        this.responseText = JSON.stringify({ ok: true, id: 4 })
+        this.onload?.()
+      }
+    }
+    vi.stubGlobal('XMLHttpRequest', FakeXhr)
+    try {
+      const fetchMock = reply(201, { ok: true })
+      act(() => root.render(<Form form={3} fetch={fetchMock} />))
+      const photo = new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' })
+      const empty = new File([], '')
+      let result: unknown
+      await act(async () => {
+        result = await hook.submit({ email: 'x@y.cl', photo, cv: empty })
+      })
+      expect(result).toEqual({ ok: true, id: 4 })
+      expect(fetchMock).not.toHaveBeenCalled()
+      const body = sentBodies[0] as FormData
+      const envelope = JSON.parse(body.get('_payload') as string)
+      expect(envelope.submissionData).toEqual([{ field: 'email', value: 'x@y.cl' }])
+      expect((body.get('photo') as File).name).toBe('photo.png')
+      // An empty file input sends nothing.
+      expect(body.get('cv')).toBeNull()
+      expect(hook.progress).toBe(50)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('sends again once when the network fails, keeping when the form was shown', async () => {
+    let calls = 0
+    const fetchMock = vi.fn(async () => {
+      calls++
+      if (calls === 1) throw new TypeError('Failed to fetch')
+      return new Response(JSON.stringify({ ok: true, id: 5 }), { status: 201 })
+    })
+    act(() => root.render(<Form form={3} fetch={fetchMock} />))
+    let result: unknown
+    await act(async () => {
+      result = await hook.submit({})
+    })
+    expect(result).toEqual({ ok: true, id: 5 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const bodies = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(
+      ([, init]) => JSON.parse(init.body as string).renderedAt,
+    )
+    expect(bodies[0]).toBe(bodies[1])
+  })
+
   it('gives back the issues per field as codes', async () => {
     const fetchMock = reply(400, { error: 'invalid', issues: [{ field: 'email', code: 'email' }] })
     act(() => root.render(<Form form={3} fetch={fetchMock} />))

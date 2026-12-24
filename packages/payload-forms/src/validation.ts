@@ -21,10 +21,25 @@ export interface FieldSpec {
   required?: boolean | null
   /** On text fields: `text` (default), `phone` or `website`. */
   valueType?: string | null
+  /** On upload fields (the Form Builder's `upload` block). */
+  maxFileSize?: number | null
+  mimeTypes?: { mimeType: string }[] | null
+  multiple?: boolean | null
+  uploadCollection?: string | null
 }
 
 export type ValidationCode =
-  'required' | 'email' | 'number' | 'phone' | 'website' | 'date' | 'maxLength' | 'unknownField'
+  | 'required'
+  | 'email'
+  | 'number'
+  | 'phone'
+  | 'website'
+  | 'date'
+  | 'maxLength'
+  | 'unknownField'
+  | 'fileTooLarge'
+  | 'fileType'
+  | 'tooManyFiles'
 
 export interface ValidationIssue {
   field: string

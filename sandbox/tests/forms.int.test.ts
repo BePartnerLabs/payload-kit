@@ -34,6 +34,8 @@ const submit = async (body: unknown, headers: Record<string, string> = {}) => {
 }
 
 const human = { renderedAt: Date.now() - 10_000 }
+const PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
 beforeAll(async () => {
   payload = await getPayload({ config })
@@ -135,6 +137,64 @@ describe('payload-forms against a real Form Builder', () => {
         new Request('https://x.test', { method: 'POST' }),
       ),
     ).rejects.toThrow(/no POST \/submit/)
+  })
+
+  it('stores a file through the Form Builder in the private collection, with its real type', async () => {
+    const form = await payload.create({
+      collection: 'forms',
+      data: {
+        title: 'Quote',
+        confirmationType: 'redirect',
+        redirect: { url: '/thanks' },
+        fields: [
+          { blockType: 'email', name: 'email', label: 'Email', required: true },
+          {
+            blockType: 'upload',
+            name: 'photo',
+            label: 'Photo',
+            required: true,
+            uploadCollection: 'form-attachments',
+            mimeTypes: [{ mimeType: 'image/*' }],
+          },
+        ],
+      },
+    })
+    const POST = createSubmitRoute({ payload })
+    const send = (withFile: boolean) => {
+      const body = new FormData()
+      body.append(
+        '_payload',
+        JSON.stringify({
+          form: form.id,
+          ...human,
+          submissionData: [{ field: 'email', value: 'ana@example.cl' }],
+        }),
+      )
+      // A real 1×1 PNG, named as a JPEG: the type comes from the bytes.
+      if (withFile) body.append('photo', new File([Buffer.from(PNG, 'base64')], 'photo.jpg'))
+      return POST(new Request('https://www.example.com/forms/submit', { method: 'POST', body }))
+    }
+
+    const missing = await send(false)
+    expect([missing.status, (await missing.json()).issues]).toEqual([
+      400,
+      [{ field: 'photo', code: 'required' }],
+    ])
+
+    const res = await send(true)
+    expect(res.status).toBe(201)
+    const { id } = (await res.json()) as { id: number }
+    const stored = await payload.findByID({ collection: 'form-submissions', id, depth: 1 })
+    const upload = stored.submissionUploads?.[0]
+    expect(upload?.field).toBe('photo')
+    const attachments = (upload?.value ?? []) as unknown as {
+      relationTo: string
+      value: { mimeType: string }
+    }[]
+    const attachment = attachments[0]
+    expect(attachment?.relationTo).toBe('form-attachments')
+    expect(attachment?.value.mimeType).toBe('image/png')
+    expect(stored.submissionData?.map((entry) => entry.field)).not.toContain('photo')
   })
 
   it('refuses invalid data, unknown fields and a missing consent', async () => {
