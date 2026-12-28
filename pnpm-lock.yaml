@@ -123,15 +123,6 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
 
-  packages/payload-hello:
-    devDependencies:
-      graphql:
-        specifier: 16.15.0
-        version: 16.15.0
-      payload:
-        specifier: 3.97.0
-        version: 3.97.0(graphql@16.15.0)(typescript@7.1.2)
-
   packages/payload-proposals:
     devDependencies:
       '@types/react':
@@ -254,9 +245,6 @@ importers:
       '@be-partner-labs/payload-forms':
         specifier: workspace:*
         version: link:../packages/payload-forms
-      '@be-partner-labs/payload-hello':
-        specifier: workspace:*
-        version: link:../packages/payload-hello
       '@be-partner-labs/payload-proposals':
         specifier: workspace:*
         version: link:../packages/payload-proposals

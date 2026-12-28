@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url'
 import { analyticsPlugin } from '@be-partner-labs/payload-analytics'
 import { imagesPlugin } from '@be-partner-labs/payload-cloudflare-images'
 import { consentPlugin } from '@be-partner-labs/payload-consent'
-import { helloPlugin } from '@be-partner-labs/payload-hello'
 import { redirectsPlugin } from '@be-partner-labs/payload-redirects'
 import { anonymousReadCap } from '@be-partner-labs/payload-security'
 import { seoPlugin } from '@be-partner-labs/payload-seo/plugin'
@@ -39,7 +38,6 @@ export default buildConfig({
   }),
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   plugins: [
-    helloPlugin({ collections: [Pages.slug] }),
     redirectsPlugin({ collections: [Pages.slug], normalizePath: paths.normalizePath }),
     anonymousReadCap(),
     seoPlugin({ collections: [Pages.slug], siteUrl: 'http://localhost:3000', shareFields: true }),

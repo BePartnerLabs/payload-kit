@@ -19,7 +19,6 @@ Se publican en npm, todos con la misma versión (changesets). Licencia MIT.
 | [`@be-partner-labs/payload-analytics`](packages/payload-analytics)                 | Tags de medición (GA4, Meta Pixel) y eventos web, tras el consentimiento         | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-analytics?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-analytics)                 |
 | [`@be-partner-labs/payload-forms`](packages/payload-forms)                         | Form Builder a prueba de bots: validación compartida, antibots y origen del lead | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-forms?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-forms)                         |
 | [`@be-partner-labs/payload-cloudflare-images`](packages/payload-cloudflare-images) | Recortes, calidad y formato con Cloudflare Image Transformations                 | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-cloudflare-images?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-cloudflare-images) |
-| [`@be-partner-labs/payload-hello`](packages/payload-hello)                         | Plugin mínimo de prueba del pipeline de publicación                              | [![npm](https://img.shields.io/npm/v/@be-partner-labs/payload-hello?label=npm)](https://www.npmjs.com/package/@be-partner-labs/payload-hello)                         |
 
 Cada paquete tiene un `README.md` (uso) y un `REQUIREMENTS.md` (qué tiene que tener el sitio que lo instala).
 
