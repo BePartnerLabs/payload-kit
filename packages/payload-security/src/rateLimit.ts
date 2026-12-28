@@ -47,9 +47,13 @@ export const createRateLimiter = ({ windowMs, max }: RateLimit) => {
 
 /**
  * The client address from a proxy header (default `x-forwarded-for`, first
- * entry). Only trustworthy behind a proxy that sets it, like Vercel.
+ * entry). Only trustworthy behind a proxy that sets it, like Vercel. Takes any
+ * request with `headers`: a `Request`, a `NextRequest` or a `PayloadRequest`.
  */
-export const getClientIp = (req: Request, options: { header?: string } = {}): string => {
+export const getClientIp = (
+  req: { headers: Pick<Headers, 'get'> },
+  options: { header?: string } = {},
+): string => {
   const value = req.headers.get(options.header ?? 'x-forwarded-for')
   return value?.split(',')[0]?.trim() || 'unknown'
 }

@@ -51,7 +51,7 @@ export async function POST(req: Request) {
 
 - Un limiter por ruta, con su propio número: un banner de cookies se llama varias veces por visita; un formulario, una.
 - Los rechazos también cuentan: un cliente que insiste sigue bloqueado hasta que se detiene.
-- `getClientIp` lee `x-forwarded-for` (primer valor). Usa `{ header }` para otro proxy (`cf-connecting-ip`). Solo es confiable detrás de un proxy que lo escribe.
+- `getClientIp` lee `x-forwarded-for` (primer valor). Recibe un `Request` o el `req` de Payload, sin cast. Usa `{ header }` para otro proxy (`cf-connecting-ip`). Solo es confiable detrás de un proxy que lo escribe.
 
 ## Rutas ocultas tras el login
 
