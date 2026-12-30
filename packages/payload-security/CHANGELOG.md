@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-security
 
+## 0.16.1
+
+### Patch Changes
+
+- d480247: `getClientIp` acepta el `req` de Payload sin forzar el tipo: solo necesita `headers`.
+
 ## 0.16.0
 
 No changes in this release.
