@@ -2,7 +2,7 @@
   "name": "payload-kit",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.10.0",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=26.13.1"
   },
@@ -17,7 +17,7 @@
     "version-packages": "changeset version"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@changesets/cli": "3.2.0",
     "@types/node": "^26.6.12",
     "typescript": "7.1.2",

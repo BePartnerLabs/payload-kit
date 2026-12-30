@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1194.0",
+    "@aws-sdk/client-s3": "3.1198.0",
     "@be-partner-labs/payload-analytics": "workspace:*",
     "@be-partner-labs/payload-audit": "workspace:*",
     "@be-partner-labs/payload-cloudflare-images": "workspace:*",
