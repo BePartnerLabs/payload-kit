@@ -1,3 +1,4 @@
+import type { PayloadRequest } from 'payload'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRateLimiter, getClientIp } from './rateLimit.js'
 
@@ -43,5 +44,11 @@ describe('getClientIp', () => {
       getClientIp(req({ 'cf-connecting-ip': '2.2.2.2' }), { header: 'cf-connecting-ip' }),
     ).toBe('2.2.2.2')
     expect(getClientIp(req({}))).toBe('unknown')
+  })
+
+  it('takes a PayloadRequest without a cast', () => {
+    const fromPayload = (r: PayloadRequest) => getClientIp(r)
+    const headers = new Headers({ 'x-forwarded-for': '3.3.3.3' })
+    expect(fromPayload({ headers } as PayloadRequest)).toBe('3.3.3.3')
   })
 })
