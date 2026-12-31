@@ -18,6 +18,7 @@
     "@be-partner-labs/payload-forms": "workspace:*",
     "@be-partner-labs/payload-proposals": "workspace:*",
     "@be-partner-labs/payload-redirects": "workspace:*",
+    "@be-partner-labs/payload-seasons": "workspace:*",
     "@be-partner-labs/payload-security": "workspace:*",
     "@be-partner-labs/payload-seo": "workspace:*",
     "@be-partner-labs/payload-site-texts": "workspace:*",

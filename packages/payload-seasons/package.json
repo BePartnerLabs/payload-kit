@@ -1,0 +1,54 @@
+{
+  "name": "@be-partner-labs/payload-seasons",
+  "version": "0.16.1",
+  "description": "Temporadas del año (San Valentín, Navidad…) para sitios Payload: fechas en el admin y data-season en <html> antes de pintar, también con páginas en caché. Sin CSS.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BePartnerLabs/payload-kit.git",
+    "directory": "packages/payload-seasons"
+  },
+  "homepage": "https://github.com/BePartnerLabs/payload-kit/tree/main/packages/payload-seasons#readme",
+  "bugs": "https://github.com/BePartnerLabs/payload-kit/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "src",
+    "!src/**/*.test.*",
+    "README.md",
+    "REQUIREMENTS.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "graphql": "16.15.0",
+    "happy-dom": "21.0.4",
+    "payload": "3.97.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "peerDependencies": {
+    "payload": "^3.94.0 || ^4.0.0-beta.15",
+    "react": "^19.0.0"
+  }
+}
