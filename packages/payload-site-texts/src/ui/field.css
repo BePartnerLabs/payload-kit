@@ -1,19 +1,32 @@
 /* Admin field of payload-site-texts. Public knobs are --site-texts-*; they
-   default to Payload's theme variables, so it follows the admin (and its dark mode). */
+   default to Payload's theme variables, so it follows the admin (and its dark mode).
+   Payload 4 renamed them: each default is Payload 3's variable, then Payload 4's. */
 
 .site-texts {
   --_gap: var(--site-texts-gap, var(--base, 1rem));
-  --_border: var(--site-texts-border-color, var(--theme-elevation-150));
-  --_muted: var(--site-texts-muted-color, var(--theme-elevation-650));
-  --_subtle: var(--site-texts-subtle-color, var(--theme-elevation-500));
-  --_surface: var(--site-texts-surface, var(--theme-elevation-50));
-  --_input: var(--site-texts-input-background, var(--theme-elevation-0));
-  --_text: var(--site-texts-text-color, var(--theme-text));
-  --_changed: var(--site-texts-changed-background, var(--theme-success-50));
-  --_badge-bg: var(--site-texts-badge-background, var(--theme-success-100));
-  --_badge-text: var(--site-texts-badge-color, var(--theme-success-750));
-  --_error: var(--site-texts-error-color, var(--theme-error-500));
-  --_radius: var(--site-texts-radius, var(--style-radius-s));
+  --_border: var(--site-texts-border-color, var(--theme-elevation-150, var(--color-border)));
+  --_muted: var(--site-texts-muted-color, var(--theme-elevation-650, var(--color-text-secondary)));
+  --_subtle: var(
+    --site-texts-subtle-color,
+    var(--theme-elevation-500, var(--color-text-secondary))
+  );
+  --_surface: var(--site-texts-surface, var(--theme-elevation-50, var(--color-bg-secondary)));
+  --_input: var(--site-texts-input-background, var(--theme-elevation-0, var(--color-bg)));
+  --_text: var(--site-texts-text-color, var(--theme-text, var(--color-text)));
+  --_changed: var(
+    --site-texts-changed-background,
+    var(
+      --theme-success-50,
+      color-mix(in srgb, var(--color-bg-success-tertiary) 40%, var(--color-bg))
+    )
+  );
+  --_badge-bg: var(
+    --site-texts-badge-background,
+    var(--theme-success-100, var(--color-bg-success-tertiary))
+  );
+  --_badge-text: var(--site-texts-badge-color, var(--theme-success-750, var(--color-text)));
+  --_error: var(--site-texts-error-color, var(--theme-error-500, var(--color-text-danger)));
+  --_radius: var(--site-texts-radius, var(--style-radius-s, var(--field-border-radius)));
   --_mono: var(--site-texts-key-font, var(--font-mono, monospace));
 
   display: flex;

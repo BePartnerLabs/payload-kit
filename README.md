@@ -91,4 +91,4 @@ El mismo código sirve para las dos versiones, desde `main` y sin betas propias.
 - Para probarlo local, en una copia del repo: `node scripts/use-payload.mjs 4.0.0-beta.15 && pnpm install --no-frozen-lockfile`.
 - En v4, la Local API aplica el acceso por defecto: en paquetes y tests, `overrideAccess` va siempre explícito.
 - En v4, las colecciones guardan versiones por defecto y las lee quien pueda leer el documento: una colección con `read` público define `readVersions`.
-- Sin probar en v4: las pantallas del admin y un sitio completo.
+- En v4 se revisaron en el navegador los textos del sitio, el menú de propuestas y la lista de temporadas. Falta probar un sitio completo.
