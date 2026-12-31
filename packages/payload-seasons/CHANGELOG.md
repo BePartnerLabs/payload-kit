@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-seasons
 
+## 0.17.1
+
+### Patch Changes
+
+- 188df21: Las fechas de cada temporada muestran el año en el admin («1 Feb 2027»). El dato guardado no cambia: no necesita migración.
+
 ## 0.17.0
 
 ### Minor Changes

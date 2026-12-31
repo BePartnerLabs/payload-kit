@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-site-texts
 
+## 0.17.1
+
+### Patch Changes
+
+- e8c6cac: En Payload 4, el campo de textos vuelve a mostrar sus bordes y colores (la v4 cambió los nombres de sus variables de tema). En Payload 3 se ve igual.
+
 ## 0.17.0
 
 No changes in this release.
