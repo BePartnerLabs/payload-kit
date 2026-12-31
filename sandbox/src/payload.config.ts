@@ -20,6 +20,7 @@ import { Users } from './collections/Users'
 import { consent } from './consent'
 import { consentRateLimit } from './consentRateLimit'
 import { forms } from './forms'
+import { SiteSettings } from './globals/SiteSettings'
 import { images } from './images'
 import { paths } from './paths'
 import { siteTexts, siteTextsTabs } from './siteTexts'
@@ -32,6 +33,8 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? '',
   admin: { user: Users.slug, importMap: { baseDir: dirname } },
   collections: [Users, Customers, Pages, Submissions, Media, FormAttachments],
+  // payload-seasons: its list is a field of this global.
+  globals: [SiteSettings],
   editor: lexicalEditor(),
   db: sqliteAdapter({
     client: { url: process.env.DATABASE_URL ?? `file:${path.resolve(dirname, '../sandbox.db')}` },

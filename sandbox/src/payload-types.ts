@@ -105,10 +105,12 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'site-settings': SiteSetting;
     'site-texts': SiteText;
     analytics: Analytics;
   };
   globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'site-texts': SiteTextsSelect<false> | SiteTextsSelect<true>;
     analytics: AnalyticsSelect<false> | AnalyticsSelect<true>;
   };
@@ -1132,6 +1134,33 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  announcement?: string | null;
+  /**
+   * Only one shows at a time: if two overlap, the first of the list wins.
+   */
+  seasons?:
+    | {
+        key: 'valentines' | 'christmas';
+        from: string;
+        /**
+         * This day is included.
+         */
+        to: string;
+        active?: boolean | null;
+        text?: string | null;
+        link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Labels, buttons and messages that are not part of any page. Leave a field empty to keep the current text.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1167,6 +1196,27 @@ export interface Analytics {
   metaPixelId?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  announcement?: T;
+  seasons?:
+    | T
+    | {
+        key?: T;
+        from?: T;
+        to?: T;
+        active?: T;
+        text?: T;
+        link?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
