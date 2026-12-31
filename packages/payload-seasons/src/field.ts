@@ -58,7 +58,8 @@ export const seasonsField = (
   { name = 'seasons', labels, localized = false, fields = [] }: SeasonsFieldOptions = {},
 ): ArrayField => {
   const l = { ...DEFAULT_SEASONS_LABELS, ...labels }
-  const day = { pickerAppearance: 'dayOnly' } as const
+  // Payload leaves the year out of a day, and the same season comes back every year.
+  const day = { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } as const
   return {
     name,
     type: 'array',
