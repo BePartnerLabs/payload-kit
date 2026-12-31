@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-analytics
 
+## 0.17.0
+
+### Patch Changes
+
+- @be-partner-labs/payload-consent@0.17.0
+
 ## 0.16.1
 
 ### Patch Changes

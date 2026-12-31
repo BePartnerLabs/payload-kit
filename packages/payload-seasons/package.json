@@ -1,6 +1,6 @@
 {
   "name": "@be-partner-labs/payload-seasons",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Temporadas del año (San Valentín, Navidad…) para sitios Payload: fechas en el admin y data-season en <html> antes de pintar, también con páginas en caché. Sin CSS.",
   "type": "module",
   "license": "MIT",
