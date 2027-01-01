@@ -1,5 +1,11 @@
 # @be-partner-labs/payload-proposals
 
+## 0.18.0
+
+### Minor Changes
+
+- fa0317e: El mínimo de Next sube de 16.4.0 a 16.4.5: las versiones anteriores de la 16.4 tienen fallas de seguridad publicadas. Un sitio con una de esas versiones actualiza Next antes de instalar.
+
 ## 0.17.1
 
 No changes in this release.
