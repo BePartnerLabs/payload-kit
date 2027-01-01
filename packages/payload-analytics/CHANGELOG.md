@@ -1,5 +1,12 @@
 # @be-partner-labs/payload-analytics
 
+## 0.18.0
+
+### Patch Changes
+
+- Updated dependencies [fa0317e]
+  - @be-partner-labs/payload-consent@0.18.0
+
 ## 0.17.1
 
 ### Patch Changes
