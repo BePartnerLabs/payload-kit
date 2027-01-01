@@ -81,7 +81,7 @@ Si un paquete falla, el workflow igual intenta los demás y termina en rojo con 
 
 **Todos los paquetes llevan la misma versión** (`fixed` en `.changeset/config.json`): una versión sube todos, aunque alguno no tenga cambios (su CHANGELOG dice «No changes in this release»). Así un sitio usa `payload-kit vX` en todos sus paquetes y no tiene que cruzar compatibilidades. El grupo es `@be-partner-labs/payload-*`; el sandbox se llama `@be-partner-labs/sandbox` para quedar fuera.
 
-`payload` (`^3.94.0 || ^4.0.0-beta.15`) y `next` (`>=16.4.0 <17`, cuando el paquete lo usa) van como `peerDependencies`: el sitio trae su versión.
+`payload` (`^3.94.0 || ^4.0.0-beta.15`) y `next` (`>=16.4.5 <17`, cuando el paquete lo usa) van como `peerDependencies`: el sitio trae su versión.
 
 ## Payload 3 y 4
 
